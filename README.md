@@ -2,9 +2,13 @@
 
 用键盘和鼠标控制三维人体，在同一座运动场里比较步态、起跳、地面摩擦、失衡与起身。拖动烈度、肌力和柔韧性滑块，观察动作与支撑如何变化。
 
-**直接体验**　下载并解压项目，用支持 WebGL 2 的桌面浏览器打开 [index.html](index.html)。单独保存这个 HTML 文件也能离线运行，无需安装依赖或启动服务器。
+**[▶ 在线体验 · 打开人体运动实验室](https://cataguo.github.io/human-motion-lab/)**
 
-![跑步时的骨盆水平速度与全身质心高度](preview.png)
+用支持 WebGL 2 的桌面浏览器直接打开，无需下载安装。按住 W 前进，拖动场地旋转视角，按空格跳跃。
+
+**离线使用**　下载并解压项目后打开 [index.html](index.html)。单独保存这个 HTML 文件也能离线运行。
+
+[![跑步时的骨盆水平速度与全身质心高度](preview.png)](https://cataguo.github.io/human-motion-lab/)
 
 ## 第一次实验
 
