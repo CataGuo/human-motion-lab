@@ -1,4 +1,5 @@
 import { Vector3 as V, Quaternion as Q, Euler } from 'three'
+import { syncBench } from './seat.js'
 import { PalmSolver } from './palm.js'
 import { centerVelocity, rollDrive } from './roll-motion.js'
 import { rolling } from './roll.js'
@@ -729,25 +730,7 @@ export class Rig {
     }
     if (this.relief !== this.c.rough) this.retile()
     syncFurniture(this, p, C)
-    if (!h.office && h.sit > 0.58 && !this.seat) {
-      const pos = move(
-        new V(h.x, 0, h.z),
-        p.yaw,
-        0,
-        (h.office ? h.office.seat - 0.0325 : 0.325) * this.s,
-        0.076 * this.s
-      )
-      pos.y += h.floorY
-      this.seat = this.add('bench', pos, [0.58 * this.s, 0.065 * this.s, 0.43 * this.s], p.yaw)
-    } else if ((h.sit < 0.58 || h.office) && this.seat && (!h.drop || this.rising)) {
-      w.removeBody(this.seat)
-      this.props = this.props.filter((x) => x.b !== this.seat)
-      this.seat = null
-    }
-    if (this.seat && !h.drop) {
-      this.seat.position.y = h.floorY + (h.office ? h.office.seat - 0.0325 : 0.325) * this.s
-      this.seat.aabbNeedsUpdate = true
-    }
+    syncBench(this, p)
     const target = this.rising ? risingTarget(h, cmd(p, this.s)) : h.drop ? null : cmd(p, this.s)
     if (h.drop) {
       this.isSupported = w.contacts.some((c) => !!c.bi.key !== !!c.bj.key && Math.abs(c.ni.y) > 0.36)

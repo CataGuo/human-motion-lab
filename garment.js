@@ -29,6 +29,11 @@ function surface(rows, columns, material, parent) {
 }
 export function outfit(scene, hips) {
   const blue = new T.MeshStandardMaterial({ color: 0x205caa, roughness: 0.82, side: T.DoubleSide })
+  // Close the lower contour at the same depth as the pelvis collider.
+  const lining = new T.Mesh(new T.SphereGeometry(1, 24, 16), blue)
+  lining.scale.set(0.123, 0.098, 0.105)
+  lining.position.set(0, -0.028, 0.011)
+  hips.add(lining)
   const brief = surface(13, 48, blue, hips)
   brief((j, a) => {
     const t = j / 12,

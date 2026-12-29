@@ -272,6 +272,43 @@ async function smoke() {
     assert.equal(await read('act'), 'Sprint')
     await page.keyboard.up('w')
     assert.deepEqual(errors, [])
+    await page.evaluate(() => {
+      for (const [id, value] of [
+        ['strength', 1],
+        ['intensity', 100],
+      ]) {
+        const input = document.getElementById(id)
+        input.value = value
+        input.dispatchEvent(new Event('input'))
+      }
+      document.querySelector('#straight').click()
+    })
+    await page.keyboard.down('w')
+    await step(2000)
+    assert.ok(parseFloat(await read('velocity')) > 5)
+    await page.evaluate(() => document.querySelector('[data-action="sit"]').click())
+    await step(300)
+    assert.equal(await read('act'), 'Slowing to sit')
+    await page.keyboard.up('w')
+    await step(3100)
+    assert.equal(await read('act'), 'Seated')
+    await page.mouse.move(180, 380)
+    await page.mouse.down()
+    for (let j = 1; j <= 12; j++) {
+      await page.mouse.move(180 + j * 18, 380 - j * 3)
+      await step(50)
+    }
+    await page.mouse.up()
+    await step(420)
+    await photo('moving-seat')
+    await key('c')
+    await step(1300)
+    await key('Space')
+    await step(560)
+    await photo('ankle-flight')
+    await step(1400)
+    assert.equal(await read('act'), 'Standing')
+    assert.deepEqual(errors, [])
     console.log('PASS offline bilingual UI, language persistence, motion, ice trial and CSV')
   } finally {
     await browser.close()

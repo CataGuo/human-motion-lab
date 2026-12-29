@@ -1,3 +1,4 @@
+import { plantarRange } from './ankle.js'
 // Illustrative nominal controller torques in N m, not a population database.
 // Each row: negative / positive on local X, Y and anatomical Z axes.
 export const capacities = {
@@ -124,7 +125,7 @@ export function mobility(j, f) {
     j.high[0] = Math.min(2.71, j.high[0] + 0.2)
   } else if (j.type === 'ankle') {
     j.high[0] = 0.79 + 0.41 * s
-    j.low[0] = -0.69 - 0.2 * s
+    j.low[0] = -plantarRange(f)
   } else if (j.type === 'knee') {
     j.high[0] = 0.035
     j.low[0] = Math.max(-2.91, j.low[0] - 0.07)

@@ -1,4 +1,6 @@
 import { Vector3 as V, Quaternion as Q } from 'three'
+import { anklePitch } from './ankle.js'
+import { approachSeat } from './seat.js'
 import { rollInput } from './roll-motion.js'
 import { turnIntent, pivotFoot, settle } from './transition.js'
 import { advanceChute } from './chute.js'
@@ -203,15 +205,7 @@ export class Human {
       this[k] = clamp(this[k] + ((on ? 1 : -1) * dt * this.drive.control) / sec, 0, 1)
     }
     advance('crouch', this.goalCrouch, 0.8)
-    if (
-      !(
-        this.office &&
-        this.goalSit &&
-        this.sit === 0 &&
-        (this.v > 0.04 || this.blend > 0.01 || this.drive.command > 0.01)
-      )
-    )
-      advance('sit', this.goalSit, this.office ? 1.12 * this.drive.control : 0.78)
+    if (approachSeat(this)) advance('sit', this.goalSit, this.office ? 1.12 * this.drive.control : 0.78)
     if (this.office?.exiting && (!this.sit || this.goalSit)) this.office = null
     advance('lapRest', !this.office && this.goalSit && this.sit > 0.94, 0.38)
     advance('bounce', this.goalBounce && this.sit > 0.94, 0.38)
@@ -497,24 +491,22 @@ export class Human {
       const angle = Math.atan2(elevation(toe) - elevation(heel), 0.224 * S)
       const shank = knee.clone().sub(ankle).applyQuaternion(heading.clone().invert())
       const beta = Math.atan2(shank.z, shank.y)
-      const pitch = mix(
-        clamp(
-          angle -
-            0.19 * Math.sin(PI * swing) * w * (1 - walk) -
-            0.26 * roll * (1 - walk) -
-            plantar +
-            0.24 * strike +
-            pivot.pitch -
-            0.32 * jump.push ** 3 -
-            0.19 * tuck +
-            0.36 * jump.reach -
-            0.43 * fold * w,
-          beta - 0.68,
-          beta + 0.72
-        ),
+      const requested = mix(
+        angle -
+          0.19 * Math.sin(PI * swing) * w * (1 - walk) -
+          0.26 * roll * (1 - walk) -
+          plantar +
+          0.24 * strike +
+          pivot.pitch -
+          0.32 * jump.push ** 3 -
+          0.19 * tuck +
+          0.36 * jump.reach -
+          0.43 * fold * w,
         angle,
         deep * (1 - w)
       )
+      const gap = ankle.y + (height - level) / S
+      const pitch = anklePitch(this, index, beta, requested, gap, swing, jump, w, running)
       const footQ = heading.clone().multiply(rot(X, pitch))
       if (this.drive.recover && this.t - this.drive.recover.start > 0.2)
         footQ.multiply(rot(Z, clamp(this.rig.lateral * 0.6, -0.11, 0.11)))

@@ -2,6 +2,7 @@ import { outfit } from './garment.js'
 import { elevation } from './terrain.js'
 import { hair, surfaces } from './extras.js'
 import * as T from 'three'
+import { buildBench, drawBench } from './seat.js'
 import { onLanguageChange, pick } from './locale.js'
 const pi = Math.PI
 export function surface(w, h, paint) {
@@ -333,9 +334,7 @@ export function mannequin(scene) {
     leaf.rotation.x = 0.71 * Math.sin(a)
   }
   const bench = put(scene, new T.Group())
-  box(bench, teal, 0.65, 0.082, 0.455, 0, 0.356, 0.076)
-  for (let x of [-0.265, 0.265])
-    for (let z of [-0.109, 0.252]) box(bench, dark, 0.046, 0.32, 0.047, x, 0.16, z)
+  buildBench(bench, box, teal, dark)
   const tex = surface(128, 128, (g) => {
     let grad = g.createRadialGradient(64, 64, 0, 64, 64, 63)
     grad.addColorStop(0, '#071832af')
@@ -410,15 +409,7 @@ export function mannequin(scene) {
       }
       mouse.position.set(0.257 + o.dx, 0.029, -0.505 + o.dz)
     }
-    bench.visible = !h.office && h.sit > 0.12
-    bench.position.set(h.x, 0, h.z)
-    bench.scale.set(s, Math.min(1, h.sit * 3) * s, s)
-    bench.quaternion.copy(p.yaw)
-    if (h.rig.seat) {
-      bench.position.copy(h.rig.seat.position)
-      bench.position.y = h.floorY
-      bench.quaternion.copy(h.rig.seat.quaternion)
-    }
+    drawBench(bench, h)
     for (let i = 0; i < 2; i++) {
       const a = p.arms[i],
         m = arms[i],

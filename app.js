@@ -707,49 +707,51 @@ function chart(id, key, color, min, max) {
 function draw() {
   const h = human
   const name =
-    h.chute && !h.drop
-      ? '螺旋滑梯'
-      : h.rig.rising
-        ? h.rig.rising.kip
-          ? '鲤鱼打挺'
-          : h.rig.rising.sweep
-            ? '托马斯起身'
-            : h.rig.rising.rollExit
-              ? '滚出衔接'
-              : '撑地起身'
-        : h.drop
-          ? names[h.rig.kind]
-          : h.roll
-            ? '前滚蓄力'
-            : h.office
-              ? t('办公') + ' · ' + t(h.office.label || '入座')
-              : h.jumpT >= 0
-                ? '跳跃'
-                : h.drag
-                  ? '摆臂'
-                  : h.goalBounce
-                    ? '坐姿抖腿'
-                    : h.goalSit
-                      ? '坐姿'
-                      : h.goalCrouch
-                        ? pace
-                          ? '蹲行'
-                          : '下蹲'
-                        : h.v < 0.1
-                          ? '站立'
-                          : h.cfg.runMode
-                            ? h.v > 5
-                              ? '冲刺'
-                              : h.v > 2.7
-                                ? '快跑'
-                                : '慢跑'
-                            : h.v > 1.9
-                              ? '竞走'
-                              : h.v > 1.36
-                                ? '快走'
-                                : h.v > 0.68
-                                  ? '散步'
-                                  : '蹒跚'
+    h.goalSit && !h.sit && !h.drop && !h.chute
+      ? pick('Slowing to sit', '减速准备坐下')
+      : h.chute && !h.drop
+        ? '螺旋滑梯'
+        : h.rig.rising
+          ? h.rig.rising.kip
+            ? '鲤鱼打挺'
+            : h.rig.rising.sweep
+              ? '托马斯起身'
+              : h.rig.rising.rollExit
+                ? '滚出衔接'
+                : '撑地起身'
+          : h.drop
+            ? names[h.rig.kind]
+            : h.roll
+              ? '前滚蓄力'
+              : h.office
+                ? t('办公') + ' · ' + t(h.office.label || '入座')
+                : h.jumpT >= 0
+                  ? '跳跃'
+                  : h.drag
+                    ? '摆臂'
+                    : h.goalBounce
+                      ? '坐姿抖腿'
+                      : h.goalSit
+                        ? '坐姿'
+                        : h.goalCrouch
+                          ? pace
+                            ? '蹲行'
+                            : '下蹲'
+                          : h.v < 0.1
+                            ? '站立'
+                            : h.cfg.runMode
+                              ? h.v > 5
+                                ? '冲刺'
+                                : h.v > 2.7
+                                  ? '快跑'
+                                  : '慢跑'
+                              : h.v > 1.9
+                                ? '竞走'
+                                : h.v > 1.36
+                                  ? '快走'
+                                  : h.v > 0.68
+                                    ? '散步'
+                                    : '蹒跚'
   const rig = h.rig
   for (const b of hazards) {
     b.disabled = !!h.drop

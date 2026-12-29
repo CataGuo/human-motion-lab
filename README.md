@@ -38,6 +38,10 @@ The controller updates at **100 Hz**. Each 10 ms cycle normally contains two 5 m
 
 We encode goals and response rules, leaving the solver to determine the final sequence of poses. A scripted request to take a step can still end in a slip. The current implementation combines rigid-body dynamics with procedural pose targets, tracking forces, balance assistance and explicit transition rules. Gaits and recovery strategies have programmed structure. Desk work uses a randomized task sequence. This is a simplified model of human motion with no individual muscle or nerve simulation.
 
+**More movement intents and reflexes are still to come.** The current set covers a subset of everyday activities and balance disturbances. Each new intent needs testing in combination with existing actions, momentum and contact conditions.
+
+**The ordinary human preset is the primary reference for fitting and tuning all model parameters.** We use 1× strength and 1× flexibility as the baseline. Tuning relies mainly on simulation trials and visual inspection. The parameters have not been individually calibrated against human measurements. Extreme strength and flexibility settings extrapolate beyond that baseline.
+
 ## Movement intents you can control
 
 | Intent | How to try it | What to observe |
@@ -48,7 +52,7 @@ We encode goals and response rules, leaving the solver to determine the final se
 | Jump | **Space** | Approach speed and foot loading influence takeoff, knee drive, flight posture and landing. |
 | Roll forward | **T** | The body tucks, rolls and tries to regain foot support. Hold W to run out of the roll or release it to brake. |
 | Get up | **F** or **G**, **Y**, **K** after falling | Try a hand-assisted rise, a flare-style leg sweep or a kip-up. Grip, support and momentum affect completion. |
-| Sit and move the legs | **C / B** | Sit with hands on the knees. Toggle leg bouncing without leaving the chair. |
+| Sit and move the legs | **C / B** | If moving, slow to a stable stop before sitting with hands on the knees. Toggle leg bouncing without leaving the chair. |
 | Move the upper body | **H / J** or drag the left arm | Wave, scratch the head or guide the arm manually. These motions are useful for testing false step counts. |
 | Work at a desk | **O** | The model switches among typing, mouse movement, two displays and looking down while the legs move. The desk and chair have collision geometry. |
 
