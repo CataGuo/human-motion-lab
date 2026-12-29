@@ -1,9 +1,11 @@
 # Human Motion Lab
 
-*The best human motion simulator under 1 MB at falling over.*
+Tried to be *the best human motion simulator under 1 MB at falling over.*
 
 **English** · [简体中文](README.zh-CN.md)　|　**[Launch the simulator ↗](https://cataguo.github.io/human-motion-lab/)**
 
+> **This project is no longer maintained.**
+>
 > **Human Motion Lab is a simple demo for trying out algorithms for a few types of wearable devices**, such as wrist-worn step counters and waist-worn fall detectors. Simulation results alone cannot establish how reliably a device works in real use.
 
 Compare walking with waving in place, or sitting down with falling. Adjust effort, strength, flexibility and surface grip to see how the body's motion and contact forces change.
@@ -40,9 +42,17 @@ The controller updates at **100 Hz**. Each 10 ms cycle normally contains two 5 m
 
 We encode goals and response rules, leaving the solver to determine the final sequence of poses. A scripted request to take a step can still end in a slip. The current implementation combines rigid-body dynamics with procedural pose targets, tracking forces, balance assistance and explicit transition rules. Gaits and recovery strategies have programmed structure. Desk work uses a randomized task sequence. This is a simplified model of human motion with no individual muscle or nerve simulation.
 
-**More movement intents and reflexes are still to come.** The current set covers a subset of everyday activities and balance disturbances. Each new intent needs testing in combination with existing actions, momentum and contact conditions.
-
 **The ordinary human preset is the primary reference for fitting and tuning all model parameters.** We use 1× strength and 1× flexibility as the baseline. Tuning relies mainly on simulation trials and visual inspection. The parameters have not been individually calibrated against human measurements. Extreme strength and flexibility settings extrapolate beyond that baseline.
+
+## Why development stopped
+
+**A controller that can recover its balance may still be a poor predictor of how a person will fall.** On the same patch of ice, one person might shorten their stride before stepping onto it. Another might notice the slip only after their foot has slid too far to recover. Both could have the same strength and flexibility. We wanted to model when each response is likely, including when it comes too late.
+
+A keypress tells us where the operator wants to go. It tells us little about what the person saw, what they expected the ground to feel like or which skills they have practiced. Think of a novice and an experienced cyclist trying to steady the same wobbling bicycle. Turning up a single “balance” setting cannot capture what each has learned to do.
+
+Our controller uses hand-written responses and applies tracking forces directly to body segments to follow target poses. Those forces can help the body recover in ways that joint torques and contact forces alone might not allow. Adding another rule can improve one replay while disrupting others.
+
+We stopped here because testing the next claim would require a different kind of evidence. We would need repeated observations of people with different experience facing comparable disturbances, including failed recoveries. We could then compare when they step or brace, how often they fall and what hits the ground first. Video alone rarely tells us what someone noticed or intended. A learned controller might help, but a convincing replay cannot answer those questions on its own.
 
 ## Movement intents you can control
 
