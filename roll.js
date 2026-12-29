@@ -1,4 +1,5 @@
 import { Vector3 as V, Quaternion as Q, Euler } from 'three'
+import { contactGrip } from './palm.js'
 import { beginRise } from './rise.js'
 const clip = (v, a, b) => Math.max(a, Math.min(b, v))
 export function askRoll(h) {
@@ -34,20 +35,25 @@ export function rolling(rig) {
   const root = rig.pelvis
   const mass = h.cfg.weight
   const forward = new V(0, 0, -1).applyQuaternion(h.pose.yaw)
-  let hands = 0,
+  let palmGrip = 0,
+    forearms = 0,
     shoes = 0
   for (const c of rig.world.contacts) {
     if (!!c.bi.key === !!c.bj.key || Math.abs(c.ni.y) < 0.45) continue
     const name = c.bi.key || c.bj.key
     r.contacts.add(name)
-    if (/hand|fore/.test(name)) hands++
+    if (name.startsWith('hand') && c.multiplier > 0) {
+      const coefficient = c.bi.key ? contactGrip(rig, c.bi, c.ri, c.bj) : contactGrip(rig, c.bj, c.rj, c.bi)
+      palmGrip = Math.max(palmGrip, coefficient)
+    }
+    if (name.startsWith('fore')) forearms++
     if (name.startsWith('shoe')) shoes++
   }
   const power = Math.min(2.2, h.drive.budget)
-  const assist = (shoes || hands) && r.angle < 3.63 && rig.age < 0.98
+  const assist = (shoes || forearms || palmGrip) && r.angle < 3.63 && rig.age < 0.98
   const speed = rig.body.angularVelocity.dot(r.axis)
   const want = 5.9 + 0.65 * h.drive.control
-  const grip = rig.off ? 0 : Math.min(1, rig.traction / 0.81)
+  const grip = rig.off ? 0 : Math.min(1, Math.max(shoes || forearms ? rig.traction : 0, palmGrip) / 0.81)
   if (assist) {
     const moment = clip((want + speed) * 86, 0, 370 * power) * grip
     const drive = clip((3.8 - root.velocity.dot(forward)) * mass * 3, 0, mass * 8 * power) * grip

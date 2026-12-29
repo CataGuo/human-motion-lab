@@ -67,7 +67,8 @@ async function smoke() {
       .split(/\r?\n/)
       .map((r) => r.split(','))
     assert.equal(header[0], 'time_s')
-    assert.equal(header.length, 55)
+    assert.equal(header.length, 62)
+    assert.equal(header.at(-1), 'right_hand_slip_m_s')
     assert.ok(rows.length >= 500)
     assert.ok(
       rows.every(
@@ -94,12 +95,42 @@ async function smoke() {
     }
     await photo('office')
     await page.evaluate(() => document.querySelector('#tabs button:last-child').click())
+    await page.evaluate(() => {
+      const slider = document.querySelector('#palm')
+      slider.value = 0
+      slider.dispatchEvent(new Event('input'))
+    })
+    assert.equal(await page.locator('#palm + output').textContent(), '0 ×')
     await page.evaluate(() => document.querySelector('#replay').click())
+    assert.equal(await page.locator('#palm').inputValue(), '1')
     await step(12500)
     await photo('ice')
     assert.match(await read('ground'), /已倒地/)
     assert.deepEqual(errors, [])
     assert.deepEqual(requests, [])
+    await key('l')
+    await page.evaluate(() => document.querySelector('#routes button').click())
+    await step(800)
+    await key('8')
+    await step(2550)
+    await key('g')
+    await step(760)
+    await photo('palm')
+    await step(3400)
+    const next = page.waitForEvent('download')
+    await page.evaluate(() => document.querySelector('#csv').click())
+    await (await next).saveAs('artifacts/palm.csv')
+    const sample = fs
+      .readFileSync('artifacts/palm.csv', 'utf8')
+      .trim()
+      .split(/\r?\n/)
+      .slice(1)
+      .map((r) => r.split(','))
+    assert.ok(sample.every((r) => r.length === header.length && r.at(-7) === '1'))
+    for (const i of [-6, -3]) {
+      assert.ok(sample.some((r) => +r.at(i) > 0.1 && +r.at(i + 1) > 0 && r.at(i + 2) !== ''))
+    }
+    assert.deepEqual(errors, [])
     console.log('PASS offline rendering, actions, ice trial and CSV')
   } finally {
     await browser.close()

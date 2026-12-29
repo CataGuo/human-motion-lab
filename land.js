@@ -8,6 +8,7 @@ export const defaults = {
   runMode: false,
   shoe: 1,
   skin: 0.46,
+  palm: 1,
   rough: 0.065,
   grip: 0.8,
   stoop: false,

@@ -164,7 +164,7 @@ export function risingTarget(h, standing) {
   const drive = effort
   const t = up.time
   const grip = r.off ? 0 : Math.min(1, r.traction / 0.72)
-  const planted = up.weight * grip
+  const planted = up.weight * r.palms.grip
   const anchorReady = up.kip ? 1 : Math.min(1, 0.34 + planted + up.footWeight * 0.42)
   const transfer = ease((t - 0.42) / 0.45) * (1 - ease((t - 1.2) / 0.43))
   const riseSupport = ease((t - 1.22) / 0.4) * (1 - ease((t - 1.92) / 0.38))

@@ -329,6 +329,7 @@ $('#replay').onclick = () => {
     runMode: false,
     shoe: 1,
     skin: 0.46,
+    palm: 1,
     rough: 0.065,
     grip: 0.8,
     stoop: false,
@@ -639,6 +640,8 @@ function sample() {
     view.angle.toFixed(4),
     view.elevation.toFixed(4),
     Number(view.ctrl),
+    human.cfg.palm,
+    ...rig.palms.columns,
   ])
   if (rec.length > 60000) rec.splice(0, 5000)
 }
@@ -785,6 +788,7 @@ function draw() {
       Math.round(h.drive.force) +
       ' N'
   )
+  txt('palmRead', rig.palms.label)
   txt('act', name + ({ wave: ' · 招手', scratch: ' · 挠头' }[h.gesture] || ''))
   const speed = trace.at(-1).speed
   txt('speed', speed.toFixed(2) + ' m/s')
@@ -838,7 +842,7 @@ function draw() {
 }
 $('#csv').onclick = () => {
   const data = [
-    'time_s,pelvis_speed_m_s,steps,fallen,tilt_deg,surface,traction,balance_load,x_m,z_m,yaw_rad,intensity,strength,drive_N,cut_load,crouch,support_margin,flexibility,hip_x_active_Nm,hip_z_active_Nm,path_m,along_m,run_mode,com_y_m,com_vy_m_s,jump_rise_m,jump_air,bank_rad,office_task,roll_rad,foot_support,left_ankle_x,left_ankle_y,left_ankle_z,right_ankle_x,right_ankle_y,right_ankle_z,left_contact_Ns,right_contact_Ns,waist_pitch_rad,waist_yaw_rad,left_knee_rad,left_forefoot_rad,left_forearm_twist_rad,left_wrist_rad,left_knuckle_rad,left_finger_mid_rad,reflex_yaw_rad,rise_progress,roll_stand_progress,desk_contact,chair_contact,camera_yaw,camera_pitch,free_look',
+    'time_s,pelvis_speed_m_s,steps,fallen,tilt_deg,surface,traction,balance_load,x_m,z_m,yaw_rad,intensity,strength,drive_N,cut_load,crouch,support_margin,flexibility,hip_x_active_Nm,hip_z_active_Nm,path_m,along_m,run_mode,com_y_m,com_vy_m_s,jump_rise_m,jump_air,bank_rad,office_task,roll_rad,foot_support,left_ankle_x,left_ankle_y,left_ankle_z,right_ankle_x,right_ankle_y,right_ankle_z,left_contact_Ns,right_contact_Ns,waist_pitch_rad,waist_yaw_rad,left_knee_rad,left_forefoot_rad,left_forearm_twist_rad,left_wrist_rad,left_knuckle_rad,left_finger_mid_rad,reflex_yaw_rad,rise_progress,roll_stand_progress,desk_contact,chair_contact,camera_yaw,camera_pitch,free_look,palm_factor,left_hand_normal_Ns,left_hand_shear_Ns,left_hand_slip_m_s,right_hand_normal_Ns,right_hand_shear_Ns,right_hand_slip_m_s',
     ...rec.map((r) => r.join(',')),
   ].join('\r\n')
   const a = document.createElement('a')

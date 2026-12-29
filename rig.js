@@ -1,4 +1,5 @@
 import { Vector3 as V, Quaternion as Q, Euler } from 'three'
+import { PalmSolver } from './palm.js'
 import { rolling } from './roll.js'
 import { setupAnatomy, couple, restoring, projectLimits } from './joint-model.js'
 import { boundMotor } from './muscles.js'
@@ -64,6 +65,7 @@ export class Rig {
     this.world = new C.World({ gravity: new C.Vec3(0, -9.81, 0) })
     const w = this.world,
       s = this.s
+    w.solver = this.palms = new PalmSolver(this)
     w.solver.iterations = 13
     w.defaultContactMaterial.contactEquationStiffness = 2e5
     w.broadphase = new C.SAPBroadphase(w)
@@ -481,6 +483,7 @@ export class Rig {
         ? Math.min(64, 36 + 17 * this.h.drive.budget)
         : 125 * (this.h.jumpT >= 0 ? Math.min(1.8, this.h.drive.budget) : this.h.drive.budget)
       corr.clampLength(0, cap).multiplyScalar(b.mass)
+      if (this.rising && j.startsWith('hand')) this.palms.yieldToSupport(b, corr)
       b.force.vadd(cv(corr), b.force)
     }
     const spin = cq(t.q, old.q).multiplyScalar(100)
@@ -714,7 +717,10 @@ export class Rig {
           this.calm = 0
         }
       }
-      if (this.resting) return
+      if (this.resting) {
+        this.palms.begin()
+        return
+      }
     }
     if (this.rescue) {
       this.react()
@@ -750,6 +756,7 @@ export class Rig {
     }
     const toe = [0, 0],
       loads = [0, 0]
+    this.palms.begin()
     for (let step = 0; step < 2; step++) {
       for (const b of this.parts) {
         b.material.friction =
@@ -814,6 +821,7 @@ export class Rig {
       }
       for (const b of this.parts) b.linearDamping = h.drive.air && !h.drop ? 0 : 0.14
       w.step(0.005)
+      this.palms.sample(0.005)
       // Projecting joint bounds must not translate the free body in flight.
       const airborne =
         ((h.drive.air && !h.drop) || !!this.rising) && !w.contacts.some((c) => !!c.bi.key !== !!c.bj.key)
@@ -1028,6 +1036,7 @@ export class Rig {
         .multiplyScalar(158)
         .addScaledVector(vec(this.body.velocity).sub(hand.velocity), 9)
       push.multiplyScalar(gain).clampLength(0, 79 * Math.min(2, this.h.drive.budget))
+      this.palms.yieldToSupport(hand, push)
       hand.force.vadd(cv(push), hand.force)
       this.body.force.vsub(cv(push), this.body.force)
     }

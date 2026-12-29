@@ -1036,6 +1036,7 @@
       color: #9df8d5;
       font-variant-numeric: tabular-nums;
     }
+    #palmRead:empty,
     #jumpRead:empty,
     #guideLine:empty {
       display: none;
@@ -1183,7 +1184,7 @@
       <canvas id="gl"></canvas>
       <div id="hud">
         <b id="act">站立</b>　<span id="speed">0.0 m/s</span><small id="truth">地面接触 0 步</small
-        ><small id="ground"></small><small id="stride"></small><small id="jumpRead"></small
+        ><small id="ground"></small><small id="stride"></small><small id="palmRead"></small><small id="jumpRead"></small
         ><span id="guideLine"></span>
       </div>
       <div class="float" id="views">
@@ -1290,6 +1291,7 @@
   </main>
   <dialog id="helpBox">
     <h2>操作与实验说明</h2>
+    <p><b>手掌摩擦</b>　「场地与人物」中可在 0–2× 之间调整。1× 沿用接触面的基准值，0× 关闭手部与环境之间的摩擦。按 8 失撑，倒地后按 G 起身。左上角显示左右手相对接触面的滑速，低于 0.04 m/s 标作接触稳定。</p>
     <p>
       <b>前滚与办公</b>　T
       尝试前滚，手脚支撑、惯性与地面接触共同决定成败。滚过背部后先收腿，足底稳定承重再伸髋站起，卡住可按
