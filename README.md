@@ -4,7 +4,9 @@
 
 **English** · [简体中文](README.zh-CN.md)　|　**[Launch the simulator ↗](https://cataguo.github.io/human-motion-lab/)**
 
-Explore how a body moves, loses balance and gets back up in an interactive 3D environment. Change the effort, strength, flexibility or surface underfoot, then inspect what happened at the joints and contact points. You can also use the lab to prototype and test **wearable device algorithms** against repeatable movement scenarios.
+> **Human Motion Lab is a simple demo for trying out algorithms for a few types of wearable devices**, such as wrist-worn step counters and waist-worn fall detectors. Simulation results alone cannot establish how reliably a device works in real use.
+
+Compare walking with waving in place, or sitting down with falling. Adjust effort, strength, flexibility and surface grip to see how the body's motion and contact forces change.
 
 [![Fallen on ice with one hand near the head](examples/ice-fall.png)](https://cataguo.github.io/human-motion-lab/)
 
@@ -83,7 +85,7 @@ Select **Replay · Break a fall with your hands** and release the movement keys.
 
 Turning the switch off disables only the post-fall adjustment. Key 8 simulates sudden loss of consciousness and disables both protective responses. These are illustrative control rules, with no clinical assessment of pain or consciousness.
 
-## Testing wearable devices
+## Example tests for wearable algorithms
 
 A wrist can travel several meters while the feet stay still. That makes waving a useful test for a step counter. A quick sit, a low crouch and a fall can all lower the pelvis, making them useful comparison cases for a fall detector.
 
