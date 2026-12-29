@@ -1,66 +1,152 @@
-# Human Motion Lab · 人体运动实验室
+# Human Motion Lab
 
-用键盘和鼠标控制三维人体，在同一座运动场里比较步态、起跳、地面摩擦、失衡与起身。拖动烈度、肌力和柔韧性滑块，观察动作与支撑如何变化。
+**English** · [简体中文](README.zh-CN.md)　|　**[Launch the simulator ↗](https://cataguo.github.io/human-motion-lab/)**
 
-**[▶ 在线体验 · 打开人体运动实验室](https://cataguo.github.io/human-motion-lab/)**
+Explore how a body moves, loses balance and gets back up in an interactive 3D environment. Change the effort, strength, flexibility or surface underfoot, then inspect what happened at the joints and contact points. You can also use the lab to prototype and test **wearable device algorithms** against repeatable movement scenarios.
 
-用支持 WebGL 2 的桌面浏览器直接打开，无需下载安装。按住 W 前进，拖动场地旋转视角，按空格跳跃。
+[![A running trial with live foot support, pelvis speed and center-of-mass height](preview.png)](https://cataguo.github.io/human-motion-lab/)
 
-**离线使用**　下载并解压项目后打开 [index.html](index.html)。单独保存这个 HTML 文件也能离线运行。
+Use a desktop browser with WebGL 2, a keyboard and a mouse. The simulator runs in your browser without installation or sign-in. **The controls on screen are in Chinese.** This guide includes the corresponding labels and shortcuts. For offline use, save [index.html](index.html) and open it locally.
 
-[![跑步时的骨盆水平速度与全身质心高度](preview.png)](https://cataguo.github.io/human-motion-lab/)
+## Try it in a minute
 
-## 第一次实验
+1. Hold **W**, then tap the **backtick** key to switch between walking and running. Press **1**, **2** or **3** to change effort. Watch how the feet leave the ground and how the blue height trace changes.
+2. Press **Space** while moving. Try again from a standstill. Compare the arm swing, lead leg and rise of the center of mass after takeoff. Use **L** for slow motion.
+3. Open **场地与人物** (Terrain & body) and select **复现实验 · 常规肌力快走入冰** (Brisk walk onto ice). Release the movement keys. Watch the feet, torso and hands as grip changes. Press **G** after a fall to try getting up.
+4. Press **P** to pause. Use **导出 CSV** to save the trial before resetting, changing starting points or applying a new body size. Switching away from the window also pauses the simulation.
 
-1. 按住 W 前进，用反引号键切换走路与跑步。按 1、2、3 改变烈度，观察右栏的足底支撑、速度和质心高度。
-2. 按空格起跳，留意左上角的质心跃高与腾空时间。按 L 慢放，按 P 暂停。
-3. 打开「场地与人物」，点击「复现实验 · 常规肌力快走入冰」。模型从固定初始条件出发，以 80% 烈度快走。切回「运动数据」查看变化。
-4. 倒地后按 G 尝试撑地起身。点击「导出 CSV」保留数据。重置、选择新起点或应用体型会清空本轮记录。
+## Design philosophy
 
-## 操作
+**An input expresses what the person is trying to do. The simulation works out how far the body can follow through.**
 
-| 操作 | 按键或鼠标 |
+Imagine sprinting forward and suddenly asking the body to move left. The feet may already be unloading, the pelvis still has forward momentum, and braking and turning draw on the same limited grip. Depending on the moment you turn, the body may change direction, take a recovery step or fall.
+
+We call that request a **movement intent**. An intent can come from the operator or from an automatic response to the body's state. Both influence the next movement, and the resulting pose and contacts feed back into the next calculation.
+
+| Stage | What happens during a control cycle |
 | --- | --- |
-| 移动、下蹲、跳跃、前滚 | WASD、Q、空格、T |
-| 走跑切换、烈度预设 | 反引号键、1 / 2 / 3 |
-| 烈度、肌力 | ↑ ↓、← → |
-| 坐下、抖腿、办公 | C、B、O |
-| 招手、挠头、切换罩袍 | H、J、U |
-| 固定横挡、台阶、可动板凳、切换摩擦、失去支撑 | 4 / 5 / 6 / 7 / 8，F 重复所选条件 |
-| 撑地、托马斯式、鲤鱼打挺起身 | G、Y、K |
-| 跟随、俯视、慢放、锁定第三人称 | V、M、L、Alt |
-| 环顾、调整视角、缩放、摆臂 | 按住 Ctrl 环顾，拖动场地旋转，滚轮缩放，拖动左臂摆动 |
-| 暂停或继续、重置 | P、R |
+| Read the current state | Use movement direction, body and joint velocities, gait phase and recent support contacts. |
+| Form a response | Blend the requested action with balance, bracing and landing responses. Generate targets for the limbs and trunk. |
+| Apply physical limits | Scale active joint torques by strength, axis and direction. Flexibility affects range of motion and passive resistance. Some joint limits depend on neighboring joint angles. |
+| Solve and observe | Advance the articulated body under gravity, joint constraints, friction and collisions. Read back the resulting pose, contacts, center of mass and fall state. |
 
-切出窗口会自动暂停。使用第三人称时，A、D 和 S 可侧移或后退。选择跑道起点后点击「自动前进」可绕圈。场地还设有双峰山、两层楼、障碍赛道、跳台、螺旋滑梯，以及冰面、高摩擦和起伏三条试验道。
+The controller updates at **100 Hz**. Each 10 ms cycle normally contains two 5 ms physics steps. The renderer interpolates between poses. You can slow down the display and still examine the same simulation-time intervals in the export.
 
-## 手掌摩擦实验
+We encode goals and response rules, leaving the solver to determine the final sequence of poses. A scripted request to take a step can still end in a slip. The current implementation combines rigid-body dynamics with procedural pose targets, tracking forces, balance assistance and explicit transition rules. Gaits and recovery strategies have programmed structure. Desk work uses a randomized task sequence. This is a simplified model of human motion with no individual muscle or nerve simulation.
 
-打开「场地与人物」，将「手掌摩擦」设为 1×。按 8 失去支撑，等身体落地后按 G 尝试撑地起身。按 L 慢放，观察左上角的双手滑速。可在同样的地面将手掌摩擦降至 0×，或切换到冰道复现实验。复现实验按钮会把手掌摩擦重置为 1×。
+## Movement intents you can control
 
-手掌的倍率范围为 0–2×，独立于鞋底和体表。每只手在每个接触点分别求解。普通地面的基准系数为 0.81，冰面为 0.045。接触家具时使用家具材质。1× 表示沿用该表面参数，0× 表示手和外界之间没有摩擦。模型把整个手部碰撞体作为掌面近似，尚未区分手背、指尖和掌心。
+| Intent | How to try it | What to observe |
+| --- | --- | --- |
+| Walk, run, turn or stop | **WASD**, backtick, **1 / 2 / 3** | Stride, cadence, torso lean and arm swing change with gait and effort. Release movement keys to brake. |
+| Sidestep or backpedal | **Alt**, then **A / D / S** | Third-person mode keeps facing separate from travel direction. Reach and force capacity vary with direction. |
+| Crouch or move low | **Q**, then **WASD** | Lowering the pelvis changes the available support margin. **Q** requests a return to standing. |
+| Jump | **Space** | Approach speed and foot loading influence takeoff, knee drive, flight posture and landing. |
+| Roll forward | **T** | The body crouches, tucks and tries to transfer support through the roll and back to the feet. |
+| Get up | **G / Y / K** after falling | Try a hand-assisted rise, a flare-style leg sweep or a kip-up. Grip, support and momentum affect completion. |
+| Sit and move the legs | **C / B** | Sit with hands on the knees. Toggle leg bouncing without leaving the chair. |
+| Move the upper body | **H / J** or drag the left arm | Wave, scratch the head or guide the arm manually. These motions are useful for testing false step counts. |
+| Work at a desk | **O** | The model switches among typing, mouse movement, two displays and looking down while the legs move. The desk and chair have collision geometry. |
 
-每个物理子步按法向冲量限制两个切向冲量的合量。可用摩擦不足时允许滑动，滑速增大时摩擦系数平滑降至低速值的 76%。承重会减弱手臂沿接触面追赶目标位置的驱动力。起身时依据实际手部承重和滑速调整换重节奏。没有将手固定到世界坐标。上述参数是仿真设定，未用人体实测数据标定。
+**Effort** (↑ ↓) changes how vigorously the body attempts a movement. **Strength** (← →) changes its force and torque budget. **Flexibility** (柔韧性) changes joint mobility and resistance. The panel also controls height, mass, stoop, surface roughness and friction at the shoes, skin and hands. The athlete and superhuman presets are illustrative model settings.
 
-每 10 ms 汇总一次手部数据。单手法向冲量达到 0.1 N·s 时，左上角显示按冲量加权的接触点相对滑速，低于 0.04 m/s 标作「接触稳定」。这个标签描述当下的接触，不能保证整个人站稳。CSV 末尾为手掌倍率和左右手的法向冲量、切向冲量大小之和（N·s）、相对滑速（m/s）。法向冲量不超过 0.001 N·s 时滑速留空。
+## Automatic responses and reflexes
 
-## 数据怎么读
+These are rules and feedback controllers inspired by protective behavior. Their timing and gains are simulation parameters.
 
-- **速度和轨迹**分别为骨盆的瞬时水平速度和累计水平路程。坐下或原地摆动也可能产生小幅位移。
-- **质心高度**由各刚体的纵坐标按质量加权得到，以场地零平面为基准。跃高以离地时的质心高度为基准。两条曲线均显示最近 6 秒，纵轴自动缩放。
-- **落步数**结合鞋底接触、离地时长、移动速度和两次落步间隔计算。**足底支撑**表示该时间步鞋底接触冲量超过 0.001 N·s 的一侧或两侧。
-- **倒地状态**由身体高度、躯干倾角和接触持续情况判定。生成障碍本身不会判定倒地。
-- **CSV** 每 0.01 秒记录一行，最多保留 60,000 行，超出时分批淘汰最早的 5,000 行。字段包括仿真时间、位置、速度、足底接触冲量、关节角度、驱动力、场地、起跳与起身状态等。尚未发生的事件可留空。数据在当前页面中保留，导出后保存到本机。
+| Trigger | Response the model can attempt |
+| --- | --- |
+| Turn in place or stop walking | Pivot on a heel and the opposite forefoot, close the trailing foot, or settle through a final weight transfer. |
+| Sharp direction change or loss of traction | Brake, lean, spread the arms, lower the torso and attempt a corrective step. Recovery can fail. |
+| A shoe or shin strikes an obstacle | Bias the affected hip and knee toward lifting or placing the foot according to the swing phase. |
+| The body begins to fall with active control | Estimate the fall direction, rotate the trunk and reach forward or backward to brace. The arms reduce sideways tracking effort once the hands take load. |
+| Takeoff, descent and renewed foot contact | Shift gaze toward the estimated landing area, prepare the legs and flex on landing. |
+| Hands or feet regain support during recovery | Adjust the transfer of weight and the pace of rising as contact load and hand slip change. |
 
-## 模型与边界
+**Disturbances are separate from fall detection.** Press **4** for a fixed barrier, **5** for stairs, **6** for a movable stool or **7** to toggle ground friction. A stationary person can remain upright when an obstacle appears. **8** removes active support and suppresses protective reaching, leaving gravity, passive joint response and contacts to shape the collapse. **F** repeats the selected disturbance while upright.
 
-控制器根据输入和当前状态生成目标姿态与驱动力。刚体求解器处理重力、关节约束、摩擦和碰撞，每个 10 ms 控制周期包含两个 5 ms 物理子步。浏览器在相邻姿态之间插值绘制。
+The [fall reference](reference.js) evaluates head and pelvis height, torso tilt and sustained evidence of contact. The exported `fallen` flag can therefore change later than the first impact. It describes a simulated outcome and says nothing about the medical cause.
 
-模型使用简化的关节力矩、姿态跟踪和辅助平衡控制，部分动作含程序化目标。肌力与柔韧性刻度用于同一模型内的对照实验，未经过人群标定。极端参数可能引起穿透、滑移或起身失败。结果适用于交互演示与算法实验，不适合推断个人运动能力或受伤风险。
+## Testing wearable devices
 
-## 从源码构建
+A wrist can travel several meters while the feet stay still. That makes waving a useful test for a step counter. A quick sit, a low crouch and a fall can all lower the pelvis, making them useful comparison cases for a fall detector.
 
-开发时使用 Node.js 和 npm，在项目根目录运行以下命令。
+| Prototype | Trials to compare | Reference signals available in the lab |
+| --- | --- | --- |
+| Wrist-worn step counter | Walk and run, then wave, scratch the head, bounce a leg or type | Foot-contact step count, left and right shoe impulses, wrist and forearm angles |
+| Waist-worn fall detector | Sit, crouch, jump, recover from a slip, trip or lose support | Pelvis motion, torso tilt, body contacts and the model's fall flag |
+| Foot or shoe tracker | Walk forward, sidestep, backpedal, cross uneven ground | Ankle positions, foot support, contact impulses and forefoot bend |
+| Hand support monitor | Rise with different palm friction settings | Left and right normal impulses, tangential impulses and contact slip speeds |
+
+### A reproducible wrist-motion example
+
+This experiment measures the **3D path length of the left wrist** over 3.5 seconds after a 0.61-second settling period. The model uses seed 101 and 60% effort. The following values came from running the example in this repository.
+
+| Trial | Wrist path | Steps from foot contact |
+| --- | ---: | ---: |
+| Stand still | 0.01 m | 0 |
+| Wave in place | 2.55 m | 0 |
+| Walk forward | 4.35 m | 7 |
+
+After `npm ci`, save the following as `trial.mjs` in the repository root and run `node trial.mjs`.
+
+```js
+import { Human } from './physics.js'
+
+for (const task of ['stand', 'wave', 'walk']) {
+  const h = new Human(101, { intensity: 60, runMode: false })
+  for (let i = 0; i < 61; i++) h.step()
+  if (task === 'wave') h.action('wave')
+
+  let travel = 0
+  for (let i = 0; i < 350; i++) {
+    const before = h.pose.arms[0].wrist.clone()
+    h.step(task === 'walk' ? 1 : 0)
+    travel += before.distanceTo(h.pose.arms[0].wrist)
+  }
+  console.log(task, travel.toFixed(2), h.count)
+}
+```
+
+To test a device algorithm, choose a mounting point and orientation on a body segment. Feed your algorithm only the signals available at that location. Keep the model's step count and fall state separate for scoring. Compare missed steps, false alarms and detection delays across speeds, body sizes and surfaces.
+
+**Scope of the public build.** It provides motion and contact data. The example reads wrist position directly from the simulation. The CSV contains selected joint angles and positions. To emulate an inertial measurement unit (IMU), add a sensor model for the mounting transform, gravity, sampling rate, range, noise and bias. The public build includes no watch firmware, physiological signals or calibrated sensor output. Validate device performance with real hardware and representative human data before drawing safety or clinical conclusions.
+
+## Experiments and data
+
+- **Ice entry.** The replay resets the model to 180 cm, 72 kg, 80% walking effort, 1× strength, flexibility and palm friction, with seed 101. Ordinary resets can change the seed.
+- **Palm friction.** Set **手掌摩擦** to 1×, press **8**, wait for the body to settle and press **G**. Repeat with 0×. The upper-left readout shows the relative slip speed of each loaded hand. The model treats the whole hand collider as a palm.
+- **Explore the field.** Choose a starting point for the 200 m track, twin hills, furnished two-story building, obstacle course, jumping platforms, spiral slide, ice, high-grip lane or uneven terrain. Select the track and **自动前进** for automatic laps.
+
+<details>
+<summary>How to read the plots and the 62-column CSV</summary>
+
+The plots show the last six simulated seconds and rescale independently. CSV rows are 10 ms apart. The browser retains up to 60,000 rows and discards the oldest 5,000 at a time when full.
+
+| Fields | Meaning |
+| --- | --- |
+| `pelvis_speed_m_s`, `path_m` | Horizontal pelvis speed and cumulative horizontal path length. Shifting weight can add distance without a step. |
+| `com_y_m`, `jump_rise_m` | Mass-weighted height above the field datum and rise since takeoff. |
+| `steps`, `left_contact_Ns`, `right_contact_Ns` | Step events use contact, time off the ground, speed and timing filters. Each shoe's normal impulse is reported in N·s. |
+| `tilt_deg`, `fallen`, `reflex_yaw_rad` | Measured trunk tilt, fall reference and protective turn target. A target and an observed angle can differ. |
+| `palm_factor`, `left_hand_slip_m_s`, `right_hand_slip_m_s` | Palm friction multiplier and normal-impulse-weighted slip speeds. Each hand also has normal and shear impulse columns. |
+
+The palm slider ranges from 0× to 2×. At 1×, the nominal coefficient is 0.81 on the field and 0.045 on ice. Each contact's normal impulse limits the combined tangential impulse. As sliding speed increases, the coefficient approaches 76% of its low-speed value. A hand with at least 0.1 N·s of normal impulse in a cycle gets a readout. Below 0.04 m/s it is labeled stable. Slip is blank in the CSV at or below 0.001 N·s.
+
+</details>
+
+## Camera and session controls
+
+| Keys | Action |
+| --- | --- |
+| **V / M / L** | Follow, overhead view, slow motion |
+| **Alt / Ctrl** | Toggle third-person mouse capture / hold to look around independently |
+| Drag the scene / scroll | Orbit / zoom |
+| **U / P / R** | Toggle robe / pause or resume / reset |
+
+## Build and test
+
+Run these commands from the project root with Node.js and npm.
 
 ```sh
 npm ci
@@ -69,18 +155,14 @@ npm test
 npm run test:ui
 ```
 
-- `npm run build` 根据 `template.html` 与 `app.js` 重建 `index.html`。修改源码后请同步更新单文件入口。
-- `npm test` 运行固定初始条件下的运动与接触测试。手掌测试包含独立的受力对照、三种起身与四种前滚初始状态。
-- `npm run test:ui` 默认使用本机安装的 Microsoft Edge。可将环境变量 `BROWSER_CHANNEL` 设为 `chrome` 使用 Chrome。测试会按固定时间推进页面，检查离线加载、动作、冰面实验和 CSV，并将截图与导出样本写入 `artifacts/`。测试中的帧率不代表实际渲染性能。
+The build bundles [app.js](app.js) into [template.html](template.html). Commit the rebuilt `index.html` when changing the simulator. The physics tests cover locomotion, contact, falls and recovery. The browser test uses installed Microsoft Edge by default. Set `BROWSER_CHANNEL=chrome` to use Chrome. It advances time manually and saves screenshots and CSV samples to `artifacts/`. Its frame rate is unsuitable for benchmarking.
 
-### 源码导航
-
-| 文件 | 职责 |
+| Source | Responsibility |
 | --- | --- |
-| `physics.js`、`drive.js`、`step-control.js` | 人体状态、运动意图、步态及起跳 |
-| `rig.js`、`joint-model.js`、`muscles.js`、`palm.js` | 刚体、关节、力矩和接触求解 |
-| `reference.js`、`rise.js`、`roll.js` | 倒地判定、起身与前滚 |
-| `campus.js`、`stadium.js`、`court.js`、`office.js` | 场地、人物、办公场景 |
-| `app.js`、`controls.js`、`camera.js` | 交互、视角、实时曲线与导出 |
+| [physics.js](physics.js) · [drive.js](drive.js) · [step-control.js](step-control.js) | State updates, movement commands, gait and gaze |
+| [rig.js](rig.js) · [joint-model.js](joint-model.js) · [muscles.js](muscles.js) · [palm.js](palm.js) | Rigid bodies, joint coupling, torque limits and hand contact |
+| [reference.js](reference.js) · [rise.js](rise.js) · [roll.js](roll.js) | Fall reference, recovery and rolling |
+| [campus.js](campus.js) · [stadium.js](stadium.js) · [court.js](court.js) · [office.js](office.js) | Terrain, avatar, furniture and desk tasks |
+| [app.js](app.js) · [controls.js](controls.js) · [camera.js](camera.js) | Input, views, plots and CSV export |
 
-渲染使用 Three.js，物理求解使用 cannon-es。两者的许可文本都已嵌入单文件入口。
+Three.js handles rendering and cannon-es solves rigid-body dynamics. The standalone HTML includes both license notices.
