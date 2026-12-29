@@ -337,12 +337,12 @@ $('#auto').onclick = () => {
   updateMode()
 }
 buttons.forEach((b, i) => (b.onclick = () => (i < 3 ? preset(i + 1) : gesture(b.dataset.action))))
-$('#replay').onclick = () => {
+function replay(brace) {
   Object.assign(cfg, {
     height: 180,
     weight: 72,
     strength: 1,
-    intensity: 80,
+    intensity: brace ? 60 : 80,
     flexibility: 1,
     runMode: false,
     shoe: 1,
@@ -359,13 +359,26 @@ $('#replay').onclick = () => {
   }
   cfg.stoop = false
   $('#stoop').classList.remove('on')
-  reset(lanes[0], true, 101)
+  reset(brace ? 0 : lanes[0], true, 101, brace ? 24 : 0)
+  if (brace) {
+    selectedHazard = 'trip'
+    human.demoBarrier = 160
+  }
   auto = true
   heading = 0
   human.autostart = 61
   slow = true
   views[2].classList.add('on')
-  toast('快走入冰 · 1× 肌力与柔韧性 · 慢放')
+  toast(brace ? '横挡绊倒 · 尝试手撑自救' : '快走入冰 · 1× 肌力与柔韧性 · 慢放')
+}
+$('#replay').onclick = () => replay(false)
+$('#braceDemo').onclick = () => replay(true)
+$('#awake').checked = cfg.awake
+$('#awake').addEventListener('click', (e) => {
+  if (e.detail) e.target.blur()
+})
+$('#awake').onchange = () => {
+  human.cfg.awake = cfg.awake = $('#awake').checked
 }
 $('#straight').onclick = () => {
   reset(0, true, undefined, 41)
@@ -388,6 +401,7 @@ $('#close').onclick = () => $('dialog').close()
 $('#rest').onclick = togglePause
 document.addEventListener('keydown', (e) => {
   if ($('dialog[open]') || document.hidden) return
+  if (e.target.id === 'awake' && e.code === 'Space') return
   if (e.target.closest('#language') && ['Space', 'Enter'].includes(e.code)) return
   if (sleeping && !['KeyP', 'KeyR'].includes(e.code)) {
     if (e.code !== 'Tab') e.preventDefault()
@@ -545,6 +559,8 @@ function sample() {
   const forward = +keys.has('KeyW') - keys.has('KeyS'),
     right = +keys.has('KeyD') - keys.has('KeyA')
   const manual = forward || right
+  if (manual || !auto) human.demoBarrier = null
+  if (human.demoBarrier === tick) human.fall('trip')
   if (manual) heading = orbit - Math.atan2(right, forward)
   else if (auto && !human.drop) {
     if (anchor === -R) heading = track(human.x, human.z).heading
@@ -758,7 +774,7 @@ function draw() {
     b.classList.toggle('on', b.dataset.kind === selectedHazard)
   }
   map(h, orbit)
-  const recovering = !!h.drop && !rig.rising && !h.roll
+  const recovering = !!h.drop && !rig.rising && !h.roll && !rig.response?.catch
   $('#recovery').hidden = !recovering
   $('#instructions').hidden = recovering
   $('#fall').disabled = !!rig.rising

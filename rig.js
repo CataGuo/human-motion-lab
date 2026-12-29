@@ -1,4 +1,16 @@
 import { Vector3 as V, Quaternion as Q, Euler } from 'three'
+import {
+  makeResponse,
+  guarding,
+  protect,
+  observeBrace,
+  tryCatch,
+  catchTarget,
+  limitCatch,
+  finishCatch,
+  prepareRest,
+  relieve,
+} from './fall-response.js'
 import { syncBench } from './seat.js'
 import { PalmSolver } from './palm.js'
 import { centerVelocity, rollDrive } from './roll-motion.js'
@@ -458,6 +470,9 @@ export class Rig {
     if (this.h.drop) return
     this.h.chute = null
     this.h.exitSeat = 0
+    this.calm = 0
+    this.response = makeResponse()
+    this.handDown = false
     this.kind = kind
     this.active = kind !== 'limp'
     this.h.drop = this
@@ -522,7 +537,7 @@ export class Rig {
     const accel = restoring(j, omega, qa).clone()
     j.passive.copy(accel).applyQuaternion(qa.clone().invert())
     const damping = this.h.drop ? 4.8 : 1.8
-    if (this.h.drop && !this.rising && this.active && this.age > 0.115 && this.age < 1.36) {
+    if (guarding(this) && this.age > 0.115) {
       const guard = clip((this.age - 0.115) * 4.5, 0, 1) * Math.min(2.4, this.h.drive.budget)
       const side = b.key.endsWith('0') ? -1 : 1
       const front = this.guardFront
@@ -702,7 +717,10 @@ export class Rig {
   step(p, init = false) {
     const h = this.h,
       w = this.world
-    if (h.drop) this.age += 0.01
+    if (h.drop) {
+      this.age += 0.01
+      prepareRest(this)
+    }
     if (this.resting) {
       if (this.slide && this.off) {
         for (const b of this.parts) {
@@ -731,7 +749,14 @@ export class Rig {
     if (this.relief !== this.c.rough) this.retile()
     syncFurniture(this, p, C)
     syncBench(this, p)
-    const target = this.rising ? risingTarget(h, cmd(p, this.s)) : h.drop ? null : cmd(p, this.s)
+    if (this.rising && this.response) this.response.catch = null
+    const target = this.rising
+      ? risingTarget(h, cmd(p, this.s))
+      : h.drop
+        ? this.response.catch
+          ? catchTarget(this, cmd)
+          : null
+        : cmd(p, this.s)
     if (h.drop) {
       this.isSupported = w.contacts.some((c) => !!c.bi.key !== !!c.bj.key && Math.abs(c.ni.y) > 0.36)
       this.driftVelocity = new C.Vec3()
@@ -797,12 +822,14 @@ export class Rig {
         for (const b of this.parts) thrust.vadd(b.force, thrust)
         for (const b of this.parts) b.force.addScaledVector(-b.mass / this.c.weight, thrust, b.force)
       }
-      if (h.drop && this.active && !this.rising && this.age < 1.36) this.orientGuard()
+      if (this.response?.catch && target) limitCatch(this)
+      if (guarding(this)) this.orientGuard()
       for (const j of this.joints) this.limits(j)
+      if (h.drop && this.response.adjusting) relieve(this)
       if (h.drop && h.roll && this.kind === 'roll') rolling(this)
-      if (h.drop && !this.rising && this.active && this.age < 0.79) {
-        if (this.age > 0.082) this.reach()
-        if (this.skid?.ice) this.slidingFeet()
+      if (guarding(this) && !this.response.catch) {
+        protect(this)
+        if (this.skid?.ice && this.age < 0.79) this.slidingFeet()
       }
       for (let i = 0; i < 2; i++) {
         const shoe = this.b['shoe' + i],
@@ -818,6 +845,7 @@ export class Rig {
         b.linearDamping = (h.drive.air && !h.drop) || (h.drop && h.roll) || this.rising?.rollExit ? 0 : 0.14
       w.step(0.005)
       this.palms.sample(0.005)
+      if (guarding(this)) observeBrace(this)
       // Projecting joint bounds must not translate the free body in flight.
       const airborne =
         ((h.drive.air && !h.drop) || !!this.rising) && !w.contacts.some((c) => !!c.bi.key !== !!c.bj.key)
@@ -951,7 +979,11 @@ export class Rig {
       }
       return
     }
-    if (h.drop && this.age > 1.4) {
+    if (guarding(this)) {
+      if (this.response.catch) finishCatch(this)
+      else tryCatch(this)
+    }
+    if (h.drop && !guarding(this) && !this.response.adjusting && this.age > 1.4) {
       // Put the articulated island to sleep only after sustained support and
       // low mass-weighted kinetic energy.
       const drift = new V()
@@ -989,10 +1021,22 @@ export class Rig {
         ? this.raise
           ? '尝试抬脚'
           : '尝试落脚'
-        : this.age < 1.36
+        : guarding(this)
           ? '保护性屈曲与撑地'
           : '重力与接触响应'
     }
+    if (h.drop && this.response.enabled)
+      h.event = this.response.adjusting
+        ? this.response.pressure.size
+          ? '减轻肢体受压'
+          : '放松关节'
+        : '倒地休息 · 等待起身'
+    if (guarding(this))
+      h.event = this.response.catch
+        ? '手撑换重 · 尝试站稳'
+        : this.response.stage === 'brace'
+          ? '屈肘承重 · 支撑躯干'
+          : h.event
     this.support(p, init)
   }
   orientGuard() {
@@ -1021,30 +1065,6 @@ export class Rig {
     const turn = 0.5 * Math.atan2(2 * cross * dot, dot * dot - cross * cross)
     this.guardFront += 0.038 * (Math.tanh(4 * dot + 1.15 * this.guardFront) - this.guardFront)
     this.guardTurn += 0.054 * (0.51 * Math.tanh(turn / 0.66) - this.guardTurn)
-  }
-  reach() {
-    const pos = vec(this.body.position),
-      lead = this.guardDir
-    if (!lead) return
-    const side = new V(-lead.z, 0, lead.x).multiplyScalar(this.guardFront < 0 ? -1 : 1)
-    const gain = clip((this.age - 0.08) / 0.15, 0, 1) * clip((0.81 - this.age) / 0.33, 0, 1)
-    for (let i = 0; i < 2; i++) {
-      const hand = this.b['hand' + i],
-        s = i ? 1 : -1
-      const p = pos
-        .clone()
-        .addScaledVector(lead, 0.38 * this.s)
-        .addScaledVector(side, s * 0.28 * this.s)
-      p.y = Math.max(ground(p.x, p.z, this.c) + 0.043 * this.s, pos.y - 0.52 * this.s)
-      const push = p
-        .sub(hand.position)
-        .multiplyScalar(158)
-        .addScaledVector(vec(this.body.velocity).sub(hand.velocity), 9)
-      push.multiplyScalar(gain).clampLength(0, 79 * Math.min(2, this.h.drive.budget))
-      this.palms.yieldToSupport(hand, push)
-      hand.force.vadd(cv(push), hand.force)
-      this.body.force.vsub(cv(push), this.body.force)
-    }
   }
   slidingFeet() {
     const a = this.skid

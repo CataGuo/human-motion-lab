@@ -14,6 +14,7 @@ export const defaults = {
   stoop: false,
   curvature: 55,
   robe: false,
+  awake: true,
 }
 export const radius = (200 - 68) / (2 * Math.PI)
 export const lanes = [29.6, 35.35, 41.1],

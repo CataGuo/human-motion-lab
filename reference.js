@@ -33,6 +33,7 @@ export class Outcome {
         Math.abs(c.multiplier) > 1.0
       ) {
         touch = true
+        if (/^(torso|head|pelvis)/.test(a.key)) this.lastCore = t
         force += Math.abs(c.multiplier)
       }
     }
@@ -45,7 +46,13 @@ export class Outcome {
     }
     this.touched = t - (this.lastTouch ?? -10) < 0.35
     const low = head < 1.1 && hip < 0.87 && (this.tilt > 48 || (hip < 0.3 && head < 0.84))
-    this.low = low && this.touched ? this.low + 0.01 : Math.max(0, this.low - 0.02)
+    // A loaded palm and a low trunk can still be a successful catch. Let
+    // the measured head trajectory distinguish unloading from collapse.
+    const climbing = head > (this.previousHead ?? head) + 0.0007
+    this.previousHead = head
+    const core = t - (this.lastCore ?? -10) < 0.18
+    const braced = !core && hip > 0.32 && head > 0.48 && (climbing || head > 0.68)
+    this.low = low && this.touched && !braced ? this.low + 0.01 : Math.max(0, this.low - 0.02)
     if (this.low >= 0.3 && !this.fallen) {
       this.fallen = true
       this.at = t

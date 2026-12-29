@@ -1361,6 +1361,62 @@
         background: #dce9ed;
       }
     }
+    #awareness {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      background: #eef6f6;
+      border-radius: 10px;
+      color: #134452;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    #awake {
+      appearance: none;
+      flex: none;
+      position: relative;
+      cursor: pointer;
+      margin: 0;
+      width: 36px;
+      height: 20px;
+      border-radius: 20px;
+      background: #8398a1;
+      transition: background 0.15s;
+    }
+    #awake:checked {
+      background: #00776c;
+    }
+    #awake::after {
+      content: '';
+      position: absolute;
+      left: 3px;
+      top: 3px;
+      width: 14px;
+      height: 14px;
+      background: white;
+      border-radius: 100%;
+      transition: transform 0.15s;
+    }
+    #awake:checked::after {
+      transform: translateX(16px);
+    }
+    #awake:focus-visible {
+      outline: 3px solid #37bba3;
+      outline-offset: 3px;
+    }
+    #braceDemo {
+      font-size: 13px;
+      font-weight: 600;
+      color: #07685f;
+      background: #f5faf9;
+      padding: 7px;
+    }
+    #braceDemo:hover {
+      background: #d9f1ec;
+    }
   </style>
   <header>
     <div class="group">
@@ -1534,6 +1590,13 @@
           ><small data-zh="当前">Now</small>
         </div>
       </div>
+      <label id="awareness"
+        ><span data-zh="摔倒后不失去意识">Stay conscious after a fall</span
+        ><input id="awake" type="checkbox" role="switch" checked
+      /></label>
+      <button id="braceDemo" data-zh="复现实验 · 绊倒后手撑自救">
+        Replay · Break a fall with your hands
+      </button>
       <div class="between" id="panelFooter">
         <span id="note" data-zh="本轮运动记录 · 最多 10 分钟">Current trial · Up to 10 min</span
         ><button id="csv" data-zh="导出 CSV">Export CSV</button>
@@ -1543,6 +1606,12 @@
   <dialog id="helpBox">
     <h2 data-zh="操作与实验说明">Controls and experiments</h2>
     <div lang="en">
+      <p>
+        <b>Protective responses</b>　Hands can brace a fall and shift weight back onto the feet if grip and
+        support last. After a confirmed fall, Stay conscious lets the body ease strained joints and try to
+        free trapped limbs. It never commands a rise. Press F or G to get up. Key 8 disables both automatic
+        responses. The replay restarts the trial in slow motion with a fixed barrier and standard settings.
+      </p>
       <p>
         <b>Getting started</b>　Use WASD to move relative to the camera. The backtick key switches between
         walking and running. Keys 1, 2 and 3 set effort within that gait. Press Z to start or stop automatic
@@ -1613,6 +1682,12 @@
       </p>
     </div>
     <div lang="zh-CN">
+      <p>
+        <b>自救与舒适位</b
+        >　摔倒前尝试用手缓冲并将重心移回双脚。打开「摔倒后不失去意识」时，确认倒地后会尝试缓解关节牵拉、抽出受压的肢体，等待
+        F 或 G 起身。关闭仅取消倒地后的调整。按 8
+        模拟失去意识时，两种主动反应都关闭。自救复现实验会重开本轮，并以常人参数慢放横挡绊倒过程。
+      </p>
       <p>
         <b>手掌摩擦</b>　「场地与人物」中可在 0–2× 之间调整。1× 沿用接触面的基准值，0×
         关闭手部与环境之间的摩擦。按 8 模拟失去意识，倒地后按 F 或 G

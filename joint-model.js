@@ -25,6 +25,7 @@ export function setupAnatomy(rig) {
     j.torque = new V()
     j.active = new V()
     j.passive = new V()
+    j.elastic = new V()
     j.mobility = 1
     j.branches = [b]
     for (const sub of rig.joints) if (j.branches.includes(sub.a)) j.branches.push(sub.b)
@@ -117,6 +118,7 @@ export function restoring(j, omega, qa) {
     const k = spring[j.type] * stiffnessAt(j, i, x)
     const elastic = -k * x * (1 + 1.7 * frac ** 2 + 5.2 * frac ** 6)
     const damping = -(1.4 + 7 * frac ** 4) * local[axis]
+    j.elastic[axis] = elastic
     out[axis] = elastic + damping
   }
   return out.applyQuaternion(qa)

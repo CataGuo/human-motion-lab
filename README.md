@@ -75,6 +75,14 @@ These are rules and feedback controllers inspired by protective behavior. Their 
 
 The [fall reference](reference.js) evaluates head and pelvis height, torso tilt and sustained evidence of contact. The exported `fallen` flag can therefore change later than the first impact. It describes a simulated outcome and says nothing about the medical cause.
 
+### Catching a fall and settling after impact
+
+Select **Replay · Break a fall with your hands** and release the movement keys. The trial sets the starting conditions, walking input and timing of a barrier. Watch the hands take load and the elbows and wrists resist collapse. Sufficient upward hand impulse, low slip and lower-limb support allow the controller to try shifting weight back onto the feet. Recovery requires sustained foot contact, upright posture and low pelvis speed.
+
+**Stay conscious after a fall** is on by default. After a confirmed fall, once the impact subsides, the body tries to ease joints into a range of low passive resistance. It can shift weight and withdraw limbs, especially a hand or forearm caught under the head, trunk or pelvis. Limited effort and time mean some positions remain uncomfortable. The model waits for a get-up command such as F or G.
+
+Turning the switch off disables only the post-fall adjustment. Key 8 simulates sudden loss of consciousness and disables both protective responses. These are illustrative control rules, with no clinical assessment of pain or consciousness.
+
 ## Testing wearable devices
 
 A wrist can travel several meters while the feet stay still. That makes waving a useful test for a step counter. A quick sit, a low crouch and a fall can all lower the pelvis, making them useful comparison cases for a fall detector.
