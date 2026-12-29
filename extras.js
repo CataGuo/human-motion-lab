@@ -1,5 +1,6 @@
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import * as T from 'three'
+import { localizeTexture, t } from './locale.js'
 import { tiles, zones, ground } from './land.js'
 const mat = (color, ext = {}) => new T.MeshStandardMaterial({ color, ...ext })
 function add(g, o, x = 0, y = 0, z = 0) {
@@ -77,7 +78,7 @@ export function hair(head) {
   }
   locks.forEach((group, i) => mesh(head, mergeGeometries(group), tones[i]))
 }
-function paint(f) {
+function paint(f, localized = false) {
   const c = document.createElement('canvas')
   c.width = 768
   c.height = 1024
@@ -85,7 +86,7 @@ function paint(f) {
   const tex = new T.CanvasTexture(c)
   tex.anisotropy = 4
   tex.colorSpace = T.SRGBColorSpace
-  return tex
+  return localized ? localizeTexture(tex, f) : tex
 }
 export function surfaces(scene) {
   const yellow = mat(0xffbe52),
@@ -141,8 +142,8 @@ export function surfaces(scene) {
       g.scale(1, 5.5)
       g.font = 'bold 95px Microsoft YaHei'
       g.textAlign = 'center'
-      g.fillText('0' + (i + 1) + '   ' + a.name, 384, 128)
-    })
+      g.fillText('0' + (i + 1) + '   ' + t(a.name), 384, 128, 714)
+    }, true)
     mesh(
       scene,
       new T.PlaneGeometry(a.w, 0.66),

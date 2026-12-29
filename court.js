@@ -2,6 +2,7 @@ import { outfit } from './garment.js'
 import { elevation } from './terrain.js'
 import { hair, surfaces } from './extras.js'
 import * as T from 'three'
+import { onLanguageChange, pick } from './locale.js'
 const pi = Math.PI
 export function surface(w, h, paint) {
   const c = document.createElement('canvas')
@@ -76,9 +77,9 @@ function paintMonitor({ map, portrait }, samples) {
   const now = samples.at(-1).t,
     key = portrait ? 'steps' : 'speed'
   const value = samples.at(-1)[key]
-  text(portrait ? '落步   /   STEPS' : '水平速度   /   SPEED', 24, 44, 32, color)
+  text(portrait ? pick('STEPS', '落步数') : pick('HORIZONTAL SPEED', '水平速度'), 24, 44, 32, color)
   text(value.toFixed(portrait ? 0 : 2), 22, 178, 98, '#ffffff')
-  text(portrait ? '步' : 'm/s', portrait ? 295 : 470, 172, 38, color)
+  text(portrait ? pick('', '步') : 'm/s', portrait ? 295 : 470, 172, 38, color)
   const values = samples.map((p) => p[key])
   const low = portrait ? Math.max(0, Math.min(...values) - 1) : 0
   const high = Math.max(low + (portrait ? 4 : 2), ...values) + 0.5
@@ -112,7 +113,7 @@ function paintMonitor({ map, portrait }, samples) {
   }
   g.stroke()
   text('−' + span + ' s', 22, h - 15, 26, '#aecddd')
-  text('LIVE', w - 96, h - 15, 26, color)
+  text(pick('LIVE', '实时'), w - 96, h - 15, 26, color)
   map.needsUpdate = true
 }
 export function mannequin(scene) {
@@ -353,6 +354,9 @@ export function mannequin(scene) {
   })
   const updateExtra = surfaces(scene)
   let lastTick = -1
+  onLanguageChange(() => {
+    lastTick = -1
+  })
   function update(h, trace, p = h.pose) {
     const s = h.scale,
       bulk = Math.pow(h.cfg.weight / (72 * s * s), 0.18)

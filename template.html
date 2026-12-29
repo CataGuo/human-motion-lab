@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="zh">
+<html lang="en">
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>人体运动实验室 · Human Motion Lab</title>
+  <title data-zh="人体运动实验室 · Human Motion Lab">Human Motion Lab</title>
   <style>
     * {
       box-sizing: border-box;
@@ -540,16 +540,15 @@
     }
     #notice {
       position: absolute;
-      left: 50%;
-      top: 13px;
-      transform: translateX(-50%);
+      right: 18px;
+      top: 80px;
       color: white;
       border-radius: 10px;
       background: #033b41ed;
       padding: 12px 17px;
       pointer-events: none;
       z-index: 3;
-      max-width: 95%;
+      max-width: 50%;
     }
     #dock {
       position: absolute;
@@ -631,6 +630,8 @@
         font-size: 10px;
       }
       #notice {
+        right: 6px;
+        top: 112px;
         font-size: 12px;
       }
     }
@@ -936,7 +937,7 @@
       color: #fff;
     }
     #gaitMode:before {
-      content: '`　当前';
+      content: '`';
       font-size: 11px;
       color: #d8fff1;
       margin-right: 5px;
@@ -1073,8 +1074,9 @@
     }
     @media (max-width: 1150px) {
       #views {
-        max-width: 68%;
+        max-width: 52%;
       }
+      #notice {top: 114px}
       #views button {
         font-size: 11px;
         padding: 7px 5px;
@@ -1156,6 +1158,204 @@
         max-width: 55px;
       }
     }
+    html:lang(en) header em,
+    html:lang(en) #helpBox > [lang='zh-CN'],
+    html:lang(zh) #helpBox > [lang='en'] {
+      display: none;
+    }
+    #language {
+      display: flex;
+      border-radius: 9px;
+      padding: 3px;
+      gap: 2px;
+      background: #e8f2f1;
+      flex-shrink: 0;
+    }
+    #language button {
+      background: transparent;
+      color: #315963;
+      font:
+        600 12px/1.5 'Segoe UI',
+        'Microsoft YaHei',
+        sans-serif;
+      border: 0;
+      padding: 5px 10px;
+      border-radius: 7px;
+    }
+    #language button:hover {
+      background: #d0e6e3;
+    }
+    #language [aria-pressed='true'] {
+      background: #006f68;
+      color: #fff;
+    }
+    #language [aria-pressed='true']:hover {
+      background: #005c56;
+    }
+    html:lang(en) #power label {
+      grid-template-columns: 86px 1fr 46px;
+    }
+    html:lang(en) #setup label {
+      grid-template-columns: 92px minmax(70px, 1fr) 65px;
+    }
+    html:lang(en) #power .ticks button {
+      font-size: 11px;
+      padding: 4px 1px;
+      white-space: pre-line;
+      line-height: 1.18;
+      flex: 1;
+    }
+    html:lang(en) #power .ticks button::first-line {
+      font-weight: 600;
+    }
+    html:lang(en) #modes {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    html:lang(en) #modes button {
+      padding: 8px 7px;
+    }
+    html:lang(en) #gaitMode:before {
+      content: '`  Gait';
+    }
+    html:lang(zh) #gaitMode:before {
+      content: '`　当前';
+    }
+    #recovery {
+      position: absolute;
+      bottom: 150px;
+      right: 18px;
+      display: flex;
+      gap: 7px;
+      z-index: 6;
+    }
+    #recovery button {
+      position: static;
+      padding: 9px 13px;
+    }
+    #helpBox {
+      max-width: min(640px, 94vw);
+      max-height: 84dvh;
+    }
+    #helpBox b {
+      color: #086f65;
+    }
+    @media (max-height: 820px) {
+      html:lang(en) #power .ticks button {
+        font-size: 10px;
+        padding: 2px 1px;
+      }
+    }
+    @media (max-width: 1000px) {
+      #perf,
+      header em {
+        display: none;
+      }
+      #modes button {
+        padding-inline: 6px;
+      }
+    }
+    @media (max-width: 820px) {
+      #recovery {
+        bottom: 158px;
+        right: 10px;
+      }
+      #recovery button {
+        font-size: 12px;
+        padding: 7px;
+      }
+      #views button {
+        font-size: 11px;
+        padding: 6px;
+      }
+      #views {
+        max-width: 53%;
+      }
+      #hud {
+        max-width: 40%;
+      }
+    }
+    @media (max-width: 680px) {
+      #quality,
+      #logo {
+        display: none;
+      }
+      header .group {
+        gap: 4px;
+      }
+      #language button {
+        padding: 4px 6px;
+      }
+      #walkControls {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      #walkControls button {
+        padding: 5px 7px;
+        font-size: 12px;
+      }
+      #rest {
+        max-width: 92%;
+        white-space: normal;
+        text-align: center;
+        font-size: 14px;
+      }
+      #power .ticks button {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      #routes {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      #sub {
+        display: none;
+      }
+      #hazards button {
+        font-size: 11px;
+      }
+    }
+    @media (max-width: 500px) {
+      header {
+        height: auto;
+        min-height: 74px;
+        flex-direction: column;
+        justify-content: center;
+        gap: 5px;
+      }
+      header b {
+        font-size: 16px;
+      }
+      #language button {
+        padding: 3px 9px;
+      }
+      #views {
+        max-width: 50%;
+        gap: 2px;
+      }
+      #views button {
+        padding: 4px;
+      }
+      #modes {
+        row-gap: 0;
+      }
+      #recovery {
+        bottom: 185px;
+        left: 6px;
+        right: 6px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      #actions {
+        left: 4px;
+        right: 4px;
+      }
+      #walkControls button {
+        padding-inline: 5px;
+      }
+      aside {
+        padding-inline: 12px;
+      }
+    }
   </style>
   <header>
     <div class="group">
@@ -1167,60 +1367,84 @@
           d="M5 12l6-4 5 2 3 4h6M15 10l-4 7-3 6H2m10-7 6 3 2 7"
         />
         <circle cx="18" cy="4" r="3" fill="currentColor" /></svg
-      ><b>人体运动实验室</b><em>Motion Lab</em><span id="sub">200 m 综合运动场</span>
+      ><b data-zh="人体运动实验室">Human Motion Lab</b><em lang="zh-CN">Motion Lab</em
+      ><span id="sub" data-zh="200 m 综合运动场">200 m training field</span>
     </div>
     <div class="group">
+      <div id="language" role="group" aria-label="Language" data-zh-aria="语言">
+        <button type="button" lang="en" data-lang="en" aria-pressed="true" title="English">EN</button>
+        <button type="button" lang="zh-CN" data-lang="zh-CN" aria-pressed="false" title="简体中文">
+          中文
+        </button>
+      </div>
       <span id="perf">— FPS</span
-      ><select id="quality" aria-label="渲染画质">
-        <option value="auto">自动画质</option>
-        <option value="lite">流畅</option>
-        <option value="high">高清</option></select
-      ><span id="clock"></span><button id="pause">暂停</button><button id="reset">重置</button
-      ><button id="help">操作说明</button>
+      ><select id="quality" aria-label="Graphics quality" data-zh-aria="渲染画质">
+        <option value="auto" data-zh="自动画质">Auto quality</option>
+        <option value="lite" data-zh="流畅">Performance</option>
+        <option value="high" data-zh="高清">High quality</option></select
+      ><span id="clock"></span><button id="pause">Pause</button
+      ><button id="reset" data-zh="重置">Reset</button><button id="help" data-zh="操作说明">Help</button>
     </div>
   </header>
   <main>
     <section id="scene">
       <canvas id="gl"></canvas>
       <div id="hud">
-        <b id="act">站立</b>　<span id="speed">0.0 m/s</span><small id="truth">地面接触 0 步</small
-        ><small id="ground"></small><small id="stride"></small><small id="palmRead"></small><small id="jumpRead"></small
-        ><span id="guideLine"></span>
+        <b id="act">Standing</b>　<span id="speed">0.0 m/s</span><small id="truth">0 steps</small
+        ><small id="ground"></small><small id="stride"></small><small id="palmRead"></small
+        ><small id="jumpRead"></small><span id="guideLine"></span>
       </div>
       <div class="float" id="views">
-        <button class="on">跟随 V</button><button>俯视 M</button><button>慢放 L</button
-        ><button>第三人称 Alt</button>
+        <button class="on" data-zh="跟随 V">Follow V</button><button data-zh="俯视 M">Overhead M</button
+        ><button data-zh="慢放 L">Slow motion L</button
+        ><button data-zh="第三人称 Alt">Third person Alt</button>
       </div>
       <div id="dock">
         <canvas id="map" width="204" height="238"></canvas>
-        <div id="zoneText">场地分区</div>
+        <div id="zoneText">Terrain</div>
       </div>
       <div id="cursor" hidden></div>
       <div id="notice" hidden></div>
-      <div id="rest" hidden>切屏已暂停　按 P 或点击继续</div>
-      <div id="free" hidden>Ctrl　自由观察 · 松开回正</div>
-      <div id="pin">拖动左臂</div>
-      <button id="kip" hidden>K　鲤鱼打挺</button><button id="sweep" hidden>Y　托马斯起身</button
-      ><button id="getup" hidden>G　撑地起身</button>
+      <div id="rest" hidden data-zh="切屏已暂停　按 P 或点击继续">
+        Paused in background · Click or press P to resume
+      </div>
+      <div id="free" hidden data-zh="Ctrl　自由观察 · 松开回正">Ctrl · Free look · Release to recenter</div>
+      <div id="pin" data-zh="拖动左臂">Drag left arm</div>
+      <div id="recovery">
+        <button id="kip" hidden data-zh="K　鲤鱼打挺">K　Kip-up</button
+        ><button id="sweep" hidden data-zh="Y　托马斯起身">Y　Flare rise</button
+        ><button id="getup" hidden>G　Push up</button>
+      </div>
       <div id="actions">
         <div class="group" id="walkControls">
-          <button id="gaitMode" title="反引号切换走跑">走路</button><button id="auto">自动前进</button
-          ><button id="roll">T　前滚</button><button id="office">O　办公</button>
+          <button
+            id="gaitMode"
+            title="Press the backtick key to switch between walking and running"
+            data-zh-title="反引号切换走跑"
+          >
+            Walk</button
+          ><button id="auto">Auto move</button><button id="roll" data-zh="T　前滚">T　Roll</button
+          ><button id="office" data-zh="O　办公">O　Desk work</button>
         </div>
-        <div id="instructions">WASD 移动　·　反引号切换走跑　·　拖左臂摆动　·　拖场地转视角　·　滚轮缩放</div>
+        <div id="instructions">WASD move · Backtick switches gait · Drag to orbit · Scroll to zoom</div>
         <div class="bar" id="modes">
-          <button class="on"><kbd>1</kbd>走路</button><button><kbd>2</kbd>慢跑</button
-          ><button><kbd>3</kbd>快跑</button><button data-action="jump"><kbd>空格</kbd>跳跃</button
-          ><button data-action="crouch"><kbd>Q</kbd>下蹲</button
-          ><button data-action="sit"><kbd>C</kbd>坐下</button
-          ><button data-action="bounce"><kbd>B</kbd>抖腿</button
-          ><button data-action="wave"><kbd>H</kbd>招手</button
-          ><button data-action="scratch"><kbd>J</kbd>挠头</button>
+          <button class="on"><kbd>1</kbd><span data-zh="走路">Walk</span></button
+          ><button><kbd>2</kbd><span data-zh="慢跑">Jog</span></button
+          ><button><kbd>3</kbd><span data-zh="快跑">Run</span></button
+          ><button data-action="jump"><kbd data-zh="空格">Space</kbd><span data-zh="跳跃">Jump</span></button
+          ><button data-action="crouch"><kbd>Q</kbd><span data-zh="下蹲">Crouch</span></button
+          ><button data-action="sit"><kbd>C</kbd><span data-zh="坐下">Sit</span></button
+          ><button data-action="bounce"><kbd>B</kbd><span data-zh="抖腿">Leg bounce</span></button
+          ><button data-action="wave"><kbd>H</kbd><span data-zh="招手">Wave</span></button
+          ><button data-action="scratch"><kbd>J</kbd><span data-zh="挠头">Scratch head</span></button>
         </div>
       </div>
     </section>
     <aside>
-      <div id="tabs"><button class="on">运动数据</button><button>场地与人物</button></div>
+      <div id="tabs">
+        <button class="on" data-zh="运动数据">Motion data</button
+        ><button data-zh="场地与人物">Terrain &amp; body</button>
+      </div>
       <div id="power">
         <div id="refLine"></div>
         <div id="explain"></div>
@@ -1228,132 +1452,233 @@
       <div id="setup" hidden>
         <div id="sliders"></div>
         <div class="group" id="posture">
-          <button id="robe" title="U 切换灰白罩袍">罩袍 U</button><button id="stoop">佝偻</button
-          ><button id="apply">应用体型</button>
+          <button id="robe" title="U toggles the gray robe" data-zh-title="U 切换灰白罩袍" data-zh="罩袍 U">
+            Robe U</button
+          ><button id="stoop" data-zh="佝偻">Stoop</button
+          ><button id="apply" data-zh="应用体型">Apply size</button>
         </div>
         <small
-          >身高、体重点击应用后重置，其余即时生效。1× 常人基线，1.5× 为运动员示意刻度，未做人群标定。</small
+          data-zh="身高、体重点击应用后重置，其余即时生效。1× 常人基线，1.5× 为运动员示意刻度，未做人群标定。"
+          >Apply size restarts the trial with the new height and weight. Other changes take effect
+          immediately. Strength presets are illustrative.</small
         >
-        <h2>起点选择 · 重开实验</h2>
+        <h2 data-zh="起点选择 · 重开实验">Start a new trial</h2>
         <div id="routes" class="group">
-          <button>中央</button><button>冰道</button><button>高摩擦</button><button>起伏路</button
-          ><button>跑道</button><button>双峰山</button><button>两层楼</button><button>障碍赛</button
-          ><button>跳跳乐</button><button>滑梯顶</button><button>楼内</button><button>绕桩</button>
+          <button data-zh="中央">Center</button><button data-zh="冰道">Ice</button
+          ><button data-zh="高摩擦">High grip</button><button data-zh="起伏路">Uneven</button
+          ><button data-zh="跑道">Track</button><button data-zh="双峰山">Twin peaks</button
+          ><button data-zh="两层楼">Building</button><button data-zh="障碍赛">Obstacles</button
+          ><button data-zh="跳跳乐">Platforms</button><button data-zh="滑梯顶">Slide top</button
+          ><button data-zh="楼内">Indoors</button><button data-zh="绕桩">Slalom</button>
         </div>
-        <button id="straight">直线起点　·　前方约 89 m</button>
-        <button id="replay">复现实验 · 常规肌力快走入冰</button>
+        <button id="straight" data-zh="直线起点　·　前方约 89 m">Straightaway · 89 m ahead</button>
+        <button id="replay" data-zh="复现实验 · 常规肌力快走入冰">Replay · Brisk walk onto ice</button>
         <div id="statusLine"></div>
       </div>
       <div id="stats">
         <div class="between">
-          <h2>运动状态</h2>
-          <span class="dot">仿真 100 Hz</span>
+          <h2 data-zh="运动状态">Motion overview</h2>
+          <span class="dot" data-zh="仿真 100 Hz">100 Hz simulation</span>
         </div>
         <div class="summary">
-          <div><small>落步数</small><strong id="steps"></strong></div>
-          <div><small>水平轨迹 / m</small><strong id="path"></strong></div>
-          <div><small>躯干倾角</small><strong id="tilt"></strong></div>
+          <div><small data-zh="落步数">Steps</small><strong id="steps"></strong></div>
+          <div><small data-zh="水平轨迹 / m">Distance / m</small><strong id="path"></strong></div>
+          <div><small data-zh="躯干倾角">Trunk tilt</small><strong id="tilt"></strong></div>
         </div>
-        <div class="between support"><span>足底支撑</span><b id="support"></b></div>
+        <div class="between support"><span data-zh="足底支撑">Foot support</span><b id="support"></b></div>
         <div>
-          <div class="between"><b>骨盆水平速度</b><span class="metric" id="velocity"></span></div>
-          <canvas class="graph" id="velocityGraph" aria-label="最近六秒的水平速度"></canvas>
+          <div class="between">
+            <b data-zh="骨盆水平速度">Horizontal pelvis speed</b><span class="metric" id="velocity"></span>
+          </div>
+          <canvas
+            class="graph"
+            id="velocityGraph"
+            aria-label="Horizontal pelvis speed over the last six seconds"
+            data-zh-aria="最近六秒的水平速度"
+          ></canvas>
         </div>
         <div>
-          <div class="between"><b>全身质心高度</b><span class="metric" id="heightNow"></span></div>
-          <canvas class="graph" id="heightGraph" aria-label="最近六秒的质心高度"></canvas>
+          <div class="between">
+            <b data-zh="全身质心高度">Center of mass height</b><span class="metric" id="heightNow"></span>
+          </div>
+          <canvas
+            class="graph"
+            id="heightGraph"
+            aria-label="Center of mass height over the last six seconds"
+            data-zh-aria="最近六秒的质心高度"
+          ></canvas>
         </div>
-        <div class="between"><small>过去 6 秒 · 每格 1 秒</small><small>当前</small></div>
+        <div class="between">
+          <small data-zh="过去 6 秒 · 每格 1 秒">Last 6 s · 1 s per division</small
+          ><small data-zh="当前">Now</small>
+        </div>
       </div>
       <div id="panel">
         <div class="between">
-          <h2>跌倒实验</h2>
-          <small>点选或按 4–8　·　F 重复</small>
+          <h2 data-zh="跌倒实验">Fall trials</h2>
+          <small data-zh="点选或按 4–8　·　F 重复">Click or press 4–8 · F repeats</small>
         </div>
         <div id="hazards">
-          <button>4 横挡</button><button>5 楼梯</button><button>6 板凳</button><button>7 失摩擦</button
-          ><button>8 失撑</button>
+          <button data-zh="4 横挡">4 Barrier</button><button data-zh="5 楼梯">5 Stairs</button
+          ><button data-zh="6 板凳">6 Stool</button><button data-zh="7 失摩擦">7 Slip</button
+          ><button data-zh="8 失撑">8 Collapse</button>
         </div>
         <div class="group" hidden>
-          <select id="kind" aria-label="摔倒类型">
-            <option value="trip">4　固定障碍</option>
-            <option value="stairs">5　三级台阶</option>
-            <option value="stool">6　可踢板凳</option>
-            <option value="slip">7　切换零摩擦</option>
-            <option value="limp">8　失去支撑</option></select
-          ><button id="fall">触发 F</button>
+          <select id="kind" aria-label="Disturbance" data-zh-aria="摔倒类型">
+            <option value="trip" data-zh="4　固定障碍">4 Fixed barrier</option>
+            <option value="stairs" data-zh="5　三级台阶">5 Three steps</option>
+            <option value="stool" data-zh="6　可踢板凳">6 Movable stool</option>
+            <option value="slip" data-zh="7　切换零摩擦">7 Toggle zero friction</option>
+            <option value="limp" data-zh="8　失去支撑">8 Remove active support</option></select
+          ><button id="fall">Trigger F</button>
         </div>
       </div>
       <div class="between">
-        <span id="note">本轮运动记录 · 最多 10 分钟</span><button id="csv">导出 CSV</button>
+        <span id="note" data-zh="本轮运动记录 · 最多 10 分钟">Current trial · Up to 10 min</span
+        ><button id="csv" data-zh="导出 CSV">Export CSV</button>
       </div>
     </aside>
   </main>
   <dialog id="helpBox">
-    <h2>操作与实验说明</h2>
-    <p><b>手掌摩擦</b>　「场地与人物」中可在 0–2× 之间调整。1× 沿用接触面的基准值，0× 关闭手部与环境之间的摩擦。按 8 失撑，倒地后按 G 起身。左上角显示左右手相对接触面的滑速，低于 0.04 m/s 标作接触稳定。</p>
-    <p>
-      <b>前滚与办公</b>　T
-      尝试前滚，手脚支撑、惯性与地面接触共同决定成败。滚过背部后先收腿，足底稳定承重再伸髋站起，卡住可按
-      G，倒地后 Y 尝试托马斯式掌撑环扫起身，K 尝试鲤鱼打挺，U 切换灰白罩袍。需要手部支撑和抓地力。O
-      进入或退出办公，坐稳后自动切换屏幕、键鼠和视线。滚轮拉近，按 Ctrl
-      拖动观察。办公桌椅具有碰撞体，失撑时仍保留。显示器、键鼠和盆栽是布景。
-    </p>
-    <p>
-      <b>跃高与转弯</b
-      >　空格起跳后，左上角显示离地至最高点的全身质心增高。转向侧倾随速度和转弯半径变化，急打方向可能失衡。沿跑道自动前进会提前为弯道减速，中央直线适合比较四个移动方向。
-    </p>
-    <p>
-      <b>起身与暂停</b>　摔倒后按 G 或点击撑地起身，动作过快会先等滑行减速。失焦、切屏自动暂停，按 P
-      或点击继续。Alt 解放鼠标，解放后可点刻度。画质可选流畅。
-    </p>
-    <p>
-      <b>第三人称</b>　V 跟随，M 俯视，L 慢放，Alt 进入第三人称并锁定鼠标，再按 Alt 或 Esc
-      释放并返回跟随。按住 Ctrl 并转动鼠标可单独环顾，松开后镜头平滑回正。未锁定时按 Ctrl 拖动场地。A / D
-      横移，S 后退。浏览器若阻止锁定，可点击「第三人称
-      Alt」或按住场地拖动。右栏「场地与人物」调参数和选择起点。重置清空记录。
-    </p>
-    <p>
-      <b>移动</b>　WASD 相对镜头移动。反引号键切换走路和跑步。数字 1 / 2 / 3
-      只设置烈度。点击自动前进后再点可停止。空格起跳。
-    </p>
-    <p>
-      <b>烈度与肌力</b>　↑↓ 调运动烈度，←→
-      调全身肌力。长按连续变化。实际速度、制动和起跳受肌力、体重、支撑、初速度和抓地力共同影响。Q
-      下蹲或起身，蹲姿下 WASD 蹲行。可在中央空地尝试快跑后突然换向，或降低肌力后下蹲。初始设置为 55% 和
-      1×。高倍肌力只作极端实验。
-    </p>
-    <p>
-      <b>上肢与坐姿</b>　拖动左臂摆臂，拖场地旋转，滚轮缩放。H 招手，J 挠头，C 坐下或起身，坐稳后双手覆膝。B
-      开关抖腿，停抖后保持原坐姿。
-    </p>
-    <p>
-      <b>刻度</b
-      >　烈度改变主动用力和动作节奏，肌力改变关节力矩预算。柔韧性改变活动范围与被动阻力。刻度为模型示意，未经人群标定。调参区显示当前体重下的期望速度，左上角显示实际速度。肌力
-      1.5× 对应运动员示意刻度。柔韧 1.6× 为示意刻度。肌力 14×、柔韧 4×、烈度 150%
-      是虚构上限。选择跑道起点后点击自动前进可绕圈。
-    </p>
-    <p>
-      <b>复现实验</b
-      >　「场地与人物」底部的快走入冰按钮重置本轮，采用预先测试过的初始条件自动进入冰面。松开移动键观看，按 G
-      起身。可自行改参数观察结果。
-    </p>
-    <p>
-      <b>场地</b>　双峰山和两层楼沿入口前进，楼梯通往二层。跳跳乐沿编号助跑跳跃，到 GO
-      后向滑槽前行自动坐滑。可选滑梯顶直接试滑。佝偻程度可在场地与人物面板连续调节。东侧三条试验道从左到右为冰面、高摩擦、起伏路，选择冰道起点，用走路模式、80%
-      烈度对比不同柔韧性。按 Q 深蹲，静止时在平地上脚掌与地面保持接触。
-    </p>
-    <p>
-      <b>危险条件</b>　4 固定障碍，5 生成台阶，6 可踢板凳，7 关闭或恢复地面摩擦，8 失去主动支撑。F
-      触发所选项。生成物在身体前方，继续走才会接触。冰面、高摩擦和起伏路可被动触发失衡。R 复位，P
-      暂停。失衡不保证一定跌倒。
-    </p>
-    <p>
-      <b>运动数据</b
-      >　速度取骨盆在水平面的瞬时速度，轨迹累计其水平路程。质心高度按刚体质量加权，以场地零平面为基准。有效落步由足底接触与离地时间判定。曲线纵轴随最近
-      6 秒的范围调整。CSV 每 0.01 秒记录一次，重置前请先导出。
-    </p>
-    <button id="close" class="main">进入实验</button>
+    <h2 data-zh="操作与实验说明">Controls and experiments</h2>
+    <div lang="en">
+      <p>
+        <b>Getting started</b>　Use WASD to move relative to the camera. The backtick key switches between
+        walking and running. Keys 1, 2 and 3 set effort within that gait. Auto move keeps you moving until you
+        stop it or press a movement key. Choose Track and Auto move to follow the oval.
+      </p>
+      <p>
+        <b>Camera</b>　Drag the scene to orbit and scroll to zoom. V follows the body, M shows the whole field
+        and L toggles slow motion. Alt captures the mouse in third person. Use A and D to sidestep and S to
+        backpedal. Hold Ctrl to look around without turning the body. Release to recenter. Alt or Esc releases
+        the pointer.
+      </p>
+      <p>
+        <b>Effort and strength</b>　Use ↑ ↓ for effort and ← → for strength. Effort affects movement tempo and
+        exertion. Strength sets the torque budget. Flexibility affects joint range and passive resistance. The
+        defaults are 55% effort and 1× strength. The target speed in the panel is for forward motion. Actual
+        speed appears at the top left.
+      </p>
+      <p>
+        <b>Presets</b>　The athlete markers at 1.5× strength and 1.6× flexibility are illustrative. The upper
+        limits of 14× strength, 4× flexibility and 150% effort are fictional extremes. Height and weight take
+        effect when you click Apply size. This starts a new trial.
+      </p>
+      <p>
+        <b>Jumping and turning</b>　Press Space to jump. The readout shows how far the center of mass rises
+        after takeoff and the time in the air. Try a running jump. A sudden change of direction may upset
+        balance. Automatic track following slows down for bends.
+      </p>
+      <p>
+        <b>Crouching and gestures</b>　Press Q to crouch or stand up. Move with WASD while crouching. Drag the
+        left arm to guide it. H waves and J scratches the head. C sits down with hands on knees or stands up
+        again. B toggles leg bouncing while seated. U toggles the robe.
+      </p>
+      <p>
+        <b>Desk work</b>　Press O to sit at the desk or leave it. The model alternates between the keyboard,
+        mouse and displays. The desk and chair remain solid during a collapse. The monitors, keyboard, mouse
+        and plant are scenery.
+      </p>
+      <p>
+        <b>Fall trials</b>　Use 4 for a barrier, 5 for stairs and 6 for a movable stool. Walk into the
+        obstacle to make contact. Key 7 switches ground friction off or on. Key 8 removes active support. F
+        repeats the selected disturbance while upright. A loss of balance can end in recovery.
+      </p>
+      <p>
+        <b>Rolling and getting up</b>　T initiates a forward roll. The body tries to tuck and transfer weight
+        to the feet before standing. If stuck or down, press G for a hand-assisted rise, Y for a flare-style
+        sweep or K for a kip-up. Recovery may wait until sliding slows.
+      </p>
+      <p>
+        <b>Palm friction</b>　Open Terrain &amp; body and adjust Palm friction from 0× to 2×. At 1× the hand
+        uses the surface coefficient. At 0× the hand slides freely. Try 8 followed by G. The top-left readout
+        shows relative slip speed for each loaded hand. Contact below 0.04 m/s is labeled stable.
+      </p>
+      <p>
+        <b>Terrain and replay</b>　Climb the hills, take the stairs in the building, or follow the numbered
+        platforms to the spiral slide. The three test lanes on the east side are ice, high grip and uneven
+        ground. Replay starts a new trial with a fixed brisk walk onto ice. Release the movement keys to
+        watch.
+      </p>
+      <p>
+        <b>Motion data</b>　Speed and distance track horizontal pelvis motion. Center of mass height uses the
+        field as its reference. Foot contact and time off the ground help identify steps. Both plots rescale
+        over six seconds. CSV rows are 0.01 s apart. Export before resetting or changing starting points.
+      </p>
+      <p>
+        <b>Pause and reset</b>　P pauses or resumes and R resets the trial. Leaving the window pauses the
+        simulation. If rendering is slow, choose Performance in the quality menu.
+      </p>
+    </div>
+    <div lang="zh-CN">
+      <p>
+        <b>手掌摩擦</b>　「场地与人物」中可在 0–2× 之间调整。1× 沿用接触面的基准值，0×
+        关闭手部与环境之间的摩擦。按 8 失撑，倒地后按 G 起身。左上角显示左右手相对接触面的滑速，低于 0.04 m/s
+        标作接触稳定。
+      </p>
+      <p>
+        <b>前滚与办公</b>　T
+        尝试前滚，手脚支撑、惯性与地面接触共同决定成败。滚过背部后先收腿，足底稳定承重再伸髋站起，卡住可按
+        G，倒地后 Y 尝试托马斯式掌撑环扫起身，K 尝试鲤鱼打挺，U 切换灰白罩袍。需要手部支撑和抓地力。O
+        进入或退出办公，坐稳后自动切换屏幕、键鼠和视线。滚轮拉近，按 Ctrl
+        拖动观察。办公桌椅具有碰撞体，失撑时仍保留。显示器、键鼠和盆栽是布景。
+      </p>
+      <p>
+        <b>跃高与转弯</b
+        >　空格起跳后，左上角显示离地至最高点的全身质心增高。转向侧倾随速度和转弯半径变化，急打方向可能失衡。沿跑道自动前进会提前为弯道减速，中央直线适合比较四个移动方向。
+      </p>
+      <p>
+        <b>起身与暂停</b>　摔倒后按 G 或点击撑地起身，动作过快会先等滑行减速。失焦、切屏自动暂停，按 P
+        或点击继续。Alt 解放鼠标，解放后可点刻度。画质可选流畅。
+      </p>
+      <p>
+        <b>第三人称</b>　V 跟随，M 俯视，L 慢放，Alt 进入第三人称并锁定鼠标，再按 Alt 或 Esc
+        释放并返回跟随。按住 Ctrl 并转动鼠标可单独环顾，松开后镜头平滑回正。未锁定时按 Ctrl 拖动场地。A / D
+        横移，S 后退。浏览器若阻止锁定，可点击「第三人称
+        Alt」或按住场地拖动。右栏「场地与人物」调参数和选择起点。重置清空记录。
+      </p>
+      <p>
+        <b>移动</b>　WASD 相对镜头移动。反引号键切换走路和跑步。数字 1 / 2 / 3
+        只设置烈度。点击自动前进后再点可停止。空格起跳。
+      </p>
+      <p>
+        <b>烈度与肌力</b>　↑↓ 调运动烈度，←→
+        调全身肌力。长按连续变化。实际速度、制动和起跳受肌力、体重、支撑、初速度和抓地力共同影响。Q
+        下蹲或起身，蹲姿下 WASD 蹲行。可在中央空地尝试快跑后突然换向，或降低肌力后下蹲。初始设置为 55% 和
+        1×。高倍肌力只作极端实验。
+      </p>
+      <p>
+        <b>上肢与坐姿</b>　拖动左臂摆臂，拖场地旋转，滚轮缩放。H 招手，J 挠头，C 坐下或起身，坐稳后双手覆膝。B
+        开关抖腿，停抖后保持原坐姿。
+      </p>
+      <p>
+        <b>刻度</b
+        >　烈度改变主动用力和动作节奏，肌力改变关节力矩预算。柔韧性改变活动范围与被动阻力。刻度为模型示意，未经人群标定。调参区显示当前体重下的期望速度，左上角显示实际速度。肌力
+        1.5× 对应运动员示意刻度。柔韧 1.6× 为示意刻度。肌力 14×、柔韧 4×、烈度 150%
+        是虚构上限。选择跑道起点后点击自动前进可绕圈。
+      </p>
+      <p>
+        <b>复现实验</b
+        >　「场地与人物」底部的快走入冰按钮重置本轮，采用预先测试过的初始条件自动进入冰面。松开移动键观看，按
+        G 起身。可自行改参数观察结果。
+      </p>
+      <p>
+        <b>场地</b>　双峰山和两层楼沿入口前进，楼梯通往二层。跳跳乐沿编号助跑跳跃，到 GO
+        后向滑槽前行自动坐滑。可选滑梯顶直接试滑。佝偻程度可在场地与人物面板连续调节。东侧三条试验道从左到右为冰面、高摩擦、起伏路，选择冰道起点，用走路模式、80%
+        烈度对比不同柔韧性。按 Q 深蹲，静止时在平地上脚掌与地面保持接触。
+      </p>
+      <p>
+        <b>危险条件</b>　4 固定障碍，5 生成台阶，6 可踢板凳，7 关闭或恢复地面摩擦，8 失去主动支撑。F
+        触发所选项。生成物在身体前方，继续走才会接触。冰面、高摩擦和起伏路可被动触发失衡。R 复位，P
+        暂停。失衡不保证一定跌倒。
+      </p>
+      <p>
+        <b>运动数据</b
+        >　速度取骨盆在水平面的瞬时速度，轨迹累计其水平路程。质心高度按刚体质量加权，以场地零平面为基准。有效落步由足底接触与离地时间判定。曲线纵轴随最近
+        6 秒的范围调整。CSV 每 0.01 秒记录一次，重置前请先导出。
+      </p>
+    </div>
+    <button id="close" class="main" data-zh="进入实验">Back to the lab</button>
   </dialog>
   <!-- /*LICENSE*/ -->
   <script>

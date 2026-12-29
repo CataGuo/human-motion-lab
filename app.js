@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { initLanguage, onLanguageChange, pick, t } from './locale.js'
 import { Look } from './camera.js'
 import { Human, clamp } from './physics.js'
 import { radius as R, lanes } from './land.js'
@@ -8,11 +9,16 @@ const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)]
 const stage = $('#scene'),
   canvas = $('#gl')
+initLanguage()
 let render
 try {
   render = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
 } catch (err) {
-  $('#act').textContent = '请用开启图形加速的 Edge / Chrome 打开'
+  const showError = () => {
+    $('#act').textContent = t('请用开启图形加速的 Edge / Chrome 打开')
+  }
+  onLanguageChange(showError)
+  showError()
   throw err
 }
 const scene = new T.Scene(),
@@ -50,7 +56,8 @@ const position = new T.Vector3(),
   aim = new T.Vector3()
 const txt = (id, v) => {
   const el = $('#' + id)
-  if (el.textContent !== String(v)) el.textContent = v
+  const value = t(String(v))
+  if (el.textContent !== value) el.textContent = value
 }
 const views = $$('#views button'),
   buttons = $$('#modes button')
@@ -61,6 +68,7 @@ let third = false,
   anchor = 0,
   startDepth = 0,
   toastTimer,
+  notice = '',
   sleeping = false,
   adaptive = 1,
   frameCount = 0,
@@ -86,7 +94,8 @@ const names = {
 }
 function toast(message) {
   clearTimeout(toastTimer)
-  txt('notice', message)
+  notice = message
+  txt('notice', notice)
   $('#notice').hidden = false
   toastTimer = setTimeout(() => ($('#notice').hidden = true), 2000)
 }
@@ -113,7 +122,6 @@ document.addEventListener('pointerlockchange', () => {
   const yes = locked()
   if (yes) toggleView(3)
   else if (cameraMode === 3) toggleView(0)
-  views[3].textContent = yes ? '退出第三人称 Alt' : '第三人称 Alt'
   $('#cursor').hidden = !yes
   stage.classList.toggle('locked', yes)
   view.dx = view.dy = 0
@@ -185,8 +193,8 @@ function reset(
   orbit = startYaw
   pitch = 0.28
   dist = 4.7
-  $('#pause').textContent = '暂停'
-  $('#fall').textContent = '触发 F'
+  txt('pause', '暂停')
+  txt('fall', '触发 F')
   $('#kind').disabled = false
   $('#apply').classList.remove('on')
   for (const i of [0, 1, 3]) views[i].classList.toggle('on', i === (third ? 3 : 0))
@@ -253,6 +261,10 @@ function toggleView(i) {
   dist = i === 1 ? Math.max(124, 135 / camera.aspect) : 4.7
   clearLook()
   view.reset(orbit, pitch)
+  viewLabels()
+}
+function viewLabels() {
+  views[3].textContent = t(third ? '退出第三人称 Alt' : '第三人称 Alt')
   txt(
     'instructions',
     third
@@ -300,10 +312,8 @@ function updateMode() {
   txt('gaitMode', cfg.runMode ? '跑步' : '走路')
   buttons.slice(0, 3).forEach((b, i) => {
     const v = (cfg.runMode ? [30, 60, 100] : [23, 80, 100])[i]
-    if (b.dataset.mode !== list[i]) {
-      b.innerHTML = '<kbd>' + (i + 1) + '</kbd>' + list[i]
-      b.dataset.mode = list[i]
-    }
+    const caption = b.querySelector('span')
+    if (caption.textContent !== t(list[i])) caption.textContent = t(list[i])
     b.classList.toggle('on', cfg.intensity === v)
   })
   txt('auto', auto ? '停止' : '自动前进')
@@ -372,6 +382,7 @@ $('#close').onclick = () => $('dialog').close()
 $('#rest').onclick = togglePause
 document.addEventListener('keydown', (e) => {
   if ($('dialog[open]') || document.hidden) return
+  if (e.target.closest('#language') && ['Space', 'Enter'].includes(e.code)) return
   if (sleeping && !['KeyP', 'KeyR'].includes(e.code)) {
     if (e.code !== 'Tab') e.preventDefault()
     return
@@ -706,7 +717,7 @@ function draw() {
           : h.roll
             ? '前滚蓄力'
             : h.office
-              ? '办公 · ' + (h.office.label || '入座')
+              ? t('办公') + ' · ' + t(h.office.label || '入座')
               : h.jumpT >= 0
                 ? '跳跃'
                 : h.drag
@@ -747,53 +758,87 @@ function draw() {
   txt(
     'jumpRead',
     h.drive.jumpH != null
-      ? '质心跃高 ' + h.drive.jumpH.toFixed(2) + ' m　腾空 ' + h.drive.airTime.toFixed(2) + ' s'
+      ? pick('Jump ', '质心跃高 ') +
+          h.drive.jumpH.toFixed(2) +
+          pick(' m · Air time ', ' m　腾空 ') +
+          h.drive.airTime.toFixed(2) +
+          ' s'
       : h.jumpT >= 0
         ? '等待离地'
         : ''
   )
   txt('getup', rig.pending ? '减速后起身' : 'G　撑地起身')
-  txt('ground', h.reference.state + ' · 躯干 ' + Math.round(h.reference.tilt) + '°')
+  txt('ground', t(h.reference.state) + pick(' · Trunk ', ' · 躯干 ') + Math.round(h.reference.tilt) + '°')
   txt(
     'guideLine',
     h.drop
-      ? h.event
+      ? h.roll && h.event.startsWith('收颏抱膝')
+        ? pick('Tuck · Roll ' + Math.round((h.roll.angle * 180) / Math.PI) + '°', h.event)
+        : t(h.event)
       : rig.off
         ? '地面零摩擦'
-        : (rig.moveLabel ? rig.moveLabel + '　' : '') +
-          (h.cfg.stoop ? '佝偻 ' + h.cfg.curvature + '%　' : '') +
+        : (rig.moveLabel ? t(rig.moveLabel) + '　' : '') +
+          (h.cfg.stoop ? pick('Stoop ', '佝偻 ') + h.cfg.curvature + '%　' : '') +
           (h.drive.load > 0.1
-            ? '制动负荷 ' + Math.round(h.drive.load * 100) + '%'
+            ? pick('Braking load ', '制动负荷 ') + Math.round(h.drive.load * 100) + '%'
             : h.office
-              ? '开合晃腿 2 Hz · O 离座'
+              ? t('开合晃腿 2 Hz · O 离座')
               : Math.abs(h.drive.bank) > 0.065
-                ? '侧倾意图 ' + Math.round((h.drive.bank * 180) / Math.PI) + '°'
+                ? pick('Target lean ', '侧倾意图 ') + Math.round((h.drive.bank * 180) / Math.PI) + '°'
                 : '')
   )
   txt(
     'zoneText',
     h.chute
-      ? '冰滑梯 · ' + Math.round((h.chute.angle * 180) / Math.PI) + '°'
+      ? t('冰滑梯') + ' · ' + Math.round((h.chute.angle * 180) / Math.PI) + '°'
       : rig.off
         ? '零摩擦'
-        : rig.surface.name + ' μ ' + rig.traction.toFixed(2)
+        : t(rig.surface.name) + ' μ ' + rig.traction.toFixed(2)
   )
   txt(
     'statusLine',
-    '有效摩擦 ' +
+    pick('Friction ', '有效摩擦 ') +
       rig.traction.toFixed(2) +
-      '　支撑负荷 ' +
+      pick(' · Load ', '　支撑负荷 ') +
       (rig.stress * 100).toFixed(0) +
-      '%　水平驱动力 ' +
+      pick('% · Drive ', '%　水平驱动力 ') +
       Math.round(h.drive.force) +
       ' N'
   )
-  txt('palmRead', rig.palms.label)
-  txt('act', name + ({ wave: ' · 招手', scratch: ' · 挠头' }[h.gesture] || ''))
+  txt(
+    'palmRead',
+    rig.palms.hands
+      .map((hand, i) => {
+        if (hand.normal < 0.1) return ''
+        const slip = hand.slip / hand.normal
+        return (
+          pick(i ? 'Right hand ' : 'Left hand ', i ? '右手' : '左手') +
+          (slip < 0.04 ? pick('stable', '接触稳定') : pick('sliding', '滑动')) +
+          ' ' +
+          slip.toFixed(2) +
+          ' m/s'
+        )
+      })
+      .filter(Boolean)
+      .join('　')
+  )
+  const gestureName = { wave: '招手', scratch: '挠头' }[h.gesture]
+  txt('act', t(name) + (gestureName ? ' · ' + t(gestureName) : ''))
   const speed = trace.at(-1).speed
   txt('speed', speed.toFixed(2) + ' m/s')
-  txt('truth', '足底 ' + h.count + ' 步　·　轨迹 ' + h.distance.toFixed(1) + ' m')
-  txt('stride', anchor === -R ? '沿道 ' + travel.toFixed(1) + ' m　·　' + lap + ' 圈' : '')
+  txt(
+    'truth',
+    pick('Steps ' + h.count + ' · Path ', '足底 ' + h.count + ' 步　·　轨迹 ') + h.distance.toFixed(1) + ' m'
+  )
+  txt(
+    'stride',
+    anchor === -R
+      ? pick(
+          'Track ' + travel.toFixed(1) + ' m · Laps ' + lap,
+          '沿道 ' + travel.toFixed(1) + ' m　·　' + lap + ' 圈'
+        )
+      : ''
+  )
   txt('clock', 'T + ' + h.t.toFixed(1) + ' s')
   if (!$('#stats').hidden) {
     const heights = trace.map((r) => r.height)
@@ -807,7 +852,7 @@ function draw() {
     txt(
       'support',
       rig.lastFeet
-        .map((v, i) => (v > 0.001 ? ['左脚', '右脚'][i] : ''))
+        .map((v, i) => (v > 0.001 ? t(['左脚', '右脚'][i]) : ''))
         .filter(Boolean)
         .join(' + ') || '无足底支撑'
     )
@@ -831,13 +876,12 @@ function draw() {
         ]
       )
   )
-  if (buttons[4].dataset.flag !== String(h.goalCrouch)) {
-    buttons[4].dataset.flag = h.goalCrouch
-    buttons[4].innerHTML = '<kbd>Q</kbd>' + (h.goalCrouch ? '起身' : '下蹲')
-  }
-  if (buttons[5].dataset.flag !== String(h.goalSit)) {
-    buttons[5].dataset.flag = h.goalSit
-    buttons[5].innerHTML = '<kbd>C</kbd>' + (h.goalSit ? '起身' : '坐下')
+  for (const [i, key] of [
+    [4, h.goalCrouch ? '起身' : '下蹲'],
+    [5, h.goalSit ? '起身' : '坐下'],
+  ]) {
+    const caption = buttons[i].querySelector('span')
+    if (caption.textContent !== t(key)) caption.textContent = t(key)
   }
 }
 $('#csv').onclick = () => {
@@ -875,6 +919,14 @@ let prev = performance.now(),
   accum = 0,
   last = 0
 controls(reset, () => human)
+onLanguageChange(() => {
+  viewLabels()
+  txt('pause', paused ? '继续' : '暂停')
+  txt('fall', human.drop ? (human.rig.rising ? '起身中' : '起身 G') : '触发 F')
+  txt('notice', notice)
+  reference(human.cfg)
+  draw()
+})
 reset()
 toggleView(0)
 function frame(now) {

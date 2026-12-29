@@ -1,3 +1,4 @@
+import { onLanguageChange, pick, t } from './locale.js'
 import { plan } from './step-control.js'
 import { defaults, zones, starts, radius } from './land.js'
 const $ = (s) => document.querySelector(s),
@@ -18,14 +19,18 @@ export function controls(reset, get) {
     ['curvature', '佝偻程度', 0, 100, 1, '%'],
   ]
   for (const [key, name, min, max, step, unit] of labels) {
-    if (key === 'rough' || key === 'height')
-      $('#sliders').insertAdjacentHTML(
-        'beforeend',
-        '<h2>' + (key === 'rough' ? '接触与地形' : '人体参数') + '</h2>'
-      )
+    if (key === 'rough' || key === 'height') {
+      const heading = document.createElement('h2')
+      const refresh = () => {
+        heading.textContent = t(key === 'rough' ? '接触与地形' : '人体参数')
+      }
+      refresh()
+      onLanguageChange(refresh)
+      $('#sliders').append(heading)
+    }
     const label = document.createElement('label')
     label.innerHTML =
-      name +
+      '<span></span>' +
       '<input id="' +
       key +
       '" type="range" min="' +
@@ -43,7 +48,12 @@ export function controls(reset, get) {
       '</output>'
     $('#sliders').append(label)
     const input = label.querySelector('input')
-    input.setAttribute('aria-label', name)
+    const refresh = () => {
+      label.querySelector('span').textContent = t(name)
+      input.setAttribute('aria-label', t(name))
+    }
+    refresh()
+    onLanguageChange(refresh)
     if (['intensity', 'strength', 'flexibility'].includes(key)) {
       const scale = document.createElement('div')
       scale.className = 'ticks'
@@ -75,7 +85,8 @@ export function controls(reset, get) {
               ]
       for (const [v, title] of points) {
         const b = document.createElement('button')
-        b.textContent = v + (key === 'intensity' ? '%' : '×') + ' ' + title
+        b.dataset.value = v
+        b.dataset.caption = title
         b.onclick = () => {
           input.value = v
           input.oninput()
@@ -133,32 +144,35 @@ export function controls(reset, get) {
 }
 export function reference(c) {
   const value = plan(c)
-  for (const group of all('#power .ticks')) {
-    const key = group.previousElementSibling.querySelector('input').id
-    for (const b of group.children) b.classList.toggle('on', parseFloat(b.textContent) === c[key])
-  }
   const captions = c.runMode
     ? ['小跑', '慢跑', '快跑', '疾跑', '竞赛', '超人']
     : ['散步', '轻松', '常速', '快走', '竞赛', '超人']
-  const points = [10, 35, 60, 80, 100, 150]
-  all('#power .ticks:first-of-type button').forEach((b, i) => {
-    b.textContent = points[i] + '% ' + captions[i]
-  })
+  for (const group of all('#power .ticks')) {
+    const key = group.previousElementSibling.querySelector('input').id
+    Array.from(group.children).forEach((b, i) => {
+      const level = b.dataset.value
+      const title = key === 'intensity' ? captions[i] : b.dataset.caption
+      const valueText = level + (key === 'intensity' ? '%' : '×')
+      const short = title === '快走' ? 'Brisk' : title === '灵活' ? 'Flexible' : t(title)
+      const label = valueText + pick('\n' + short, ' ' + title)
+      if (b.textContent !== label) b.textContent = label
+      b.classList.toggle('on', Number(level) === c[key])
+    })
+  }
   $('#refLine').textContent =
-    (c.runMode ? '跑步' : '走路') +
-    '正向意图　' +
+    pick(c.runMode ? 'Run target · ' : 'Walk target · ', c.runMode ? '跑步正向意图　' : '走路正向意图　') +
     value.speed.toFixed(2) +
-    ' m/s　·　' +
+    ' m/s · ' +
     Math.round(value.freq * 60) +
-    ' 步/分　·　' +
+    pick(' steps/min · ', ' 步/分　·　') +
     value.length.toFixed(2) +
-    ' m/步'
+    pick(' m/step', ' m/步')
   $('#explain').textContent =
-    '力矩预算 ' +
+    pick('Torque budget ', '力矩预算 ') +
     Math.round(100 * c.strength) +
     '% · ' +
-    (c.strength > 2 ? '超人试验' : c.strength < 0.57 ? '低支撑能力' : '72 kg 为参考') +
-    ' · 1.5× 运动员示意'
+    t(c.strength > 2 ? '超人试验' : c.strength < 0.57 ? '低支撑能力' : '72 kg 为参考') +
+    pick(' · Athlete preset 1.5×', ' · 1.5× 运动员示意')
 }
 export function map(h, orbit) {
   const c = $('#map'),

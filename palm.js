@@ -159,14 +159,4 @@ export class PalmSolver extends GSSolver {
       h.normal > 0.001 ? (h.slip / h.normal).toFixed(4) : '',
     ])
   }
-  get label() {
-    return this.hands
-      .map((h, i) => {
-        if (h.normal < 0.1) return ''
-        const speed = h.slip / h.normal
-        return (i ? '右手' : '左手') + (speed < 0.04 ? '接触稳定' : '滑动') + ' ' + speed.toFixed(2) + ' m/s'
-      })
-      .filter(Boolean)
-      .join('　')
-  }
 }

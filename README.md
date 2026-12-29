@@ -6,14 +6,14 @@ Explore how a body moves, loses balance and gets back up in an interactive 3D en
 
 [![A running trial with live foot support, pelvis speed and center-of-mass height](preview.png)](https://cataguo.github.io/human-motion-lab/)
 
-Use a desktop browser with WebGL 2, a keyboard and a mouse. The simulator runs in your browser without installation or sign-in. **The controls on screen are in Chinese.** This guide includes the corresponding labels and shortcuts. For offline use, save [index.html](index.html) and open it locally.
+Use a desktop browser with WebGL 2, a keyboard and a mouse. The simulator runs in your browser without installation or sign-in. The interface opens in English by default. Use **EN / 中文** at the top to switch languages during a trial. Your browser remembers your choice when local storage is available. For offline use, save [index.html](index.html) and open it locally.
 
 ## Try it in a minute
 
 1. Hold **W**, then tap the **backtick** key to switch between walking and running. Press **1**, **2** or **3** to change effort. Watch how the feet leave the ground and how the blue height trace changes.
 2. Press **Space** while moving. Try again from a standstill. Compare the arm swing, lead leg and rise of the center of mass after takeoff. Use **L** for slow motion.
-3. Open **场地与人物** (Terrain & body) and select **复现实验 · 常规肌力快走入冰** (Brisk walk onto ice). Release the movement keys. Watch the feet, torso and hands as grip changes. Press **G** after a fall to try getting up.
-4. Press **P** to pause. Use **导出 CSV** to save the trial before resetting, changing starting points or applying a new body size. Switching away from the window also pauses the simulation.
+3. Open **Terrain & body** and select **Replay · Brisk walk onto ice**. Release the movement keys. Watch the feet, torso and hands as grip changes. Press **G** after a fall to try getting up.
+4. Press **P** to pause. Use **Export CSV** to save the trial before resetting, changing starting points or applying a new body size. Switching away from the window also pauses the simulation.
 
 ## Design philosophy
 
@@ -48,7 +48,7 @@ We encode goals and response rules, leaving the solver to determine the final se
 | Move the upper body | **H / J** or drag the left arm | Wave, scratch the head or guide the arm manually. These motions are useful for testing false step counts. |
 | Work at a desk | **O** | The model switches among typing, mouse movement, two displays and looking down while the legs move. The desk and chair have collision geometry. |
 
-**Effort** (↑ ↓) changes how vigorously the body attempts a movement. **Strength** (← →) changes its force and torque budget. **Flexibility** (柔韧性) changes joint mobility and resistance. The panel also controls height, mass, stoop, surface roughness and friction at the shoes, skin and hands. The athlete and superhuman presets are illustrative model settings.
+**Effort** (↑ ↓) changes how vigorously the body attempts a movement. **Strength** (← →) changes its force and torque budget. **Flexibility** changes joint mobility and resistance. The panel also controls height, mass, stoop, surface roughness and friction at the shoes, skin and hands. The athlete and superhuman presets are illustrative model settings.
 
 ## Automatic responses and reflexes
 
@@ -115,8 +115,8 @@ To test a device algorithm, choose a mounting point and orientation on a body se
 ## Experiments and data
 
 - **Ice entry.** The replay resets the model to 180 cm, 72 kg, 80% walking effort, 1× strength, flexibility and palm friction, with seed 101. Ordinary resets can change the seed.
-- **Palm friction.** Set **手掌摩擦** to 1×, press **8**, wait for the body to settle and press **G**. Repeat with 0×. The upper-left readout shows the relative slip speed of each loaded hand. The model treats the whole hand collider as a palm.
-- **Explore the field.** Choose a starting point for the 200 m track, twin hills, furnished two-story building, obstacle course, jumping platforms, spiral slide, ice, high-grip lane or uneven terrain. Select the track and **自动前进** for automatic laps.
+- **Palm friction.** Set **Palm friction** to 1×, press **8**, wait for the body to settle and press **G**. Repeat with 0×. The upper-left readout shows the relative slip speed of each loaded hand. The model treats the whole hand collider as a palm.
+- **Explore the field.** Choose a starting point for the 200 m track, twin hills, furnished two-story building, obstacle course, jumping platforms, spiral slide, ice, high-grip lane or uneven terrain. Select the track and **Auto move** for automatic laps.
 
 <details>
 <summary>How to read the plots and the 62-column CSV</summary>

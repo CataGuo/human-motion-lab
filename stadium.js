@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { localizeTexture, pick } from './locale.js'
 import { radius as R } from './land.js'
 import { fixtures, hill, mound, trees, route } from './terrain.js'
 const pi = Math.PI
@@ -18,7 +19,7 @@ function texture(w, h, draw) {
   const t = new T.CanvasTexture(el)
   t.colorSpace = T.SRGBColorSpace
   t.anisotropy = 4
-  return t
+  return localizeTexture(t, draw)
 }
 function pitch(c) {
   c.scale(32, 32)
@@ -91,10 +92,10 @@ function pitch(c) {
   }
   c.fillStyle = '#f8efcf'
   c.font = 'bold .66px Arial'
-  c.fillText('03   /   OBSTACLES', -10, 4.46)
-  c.fillText('04  /  SKY LOOP', 12, 4)
-  c.fillText('01  /  ATRIUM', 10, -2.38)
-  c.fillText('02  /  TWIN PEAKS', -10, -1.67)
+  c.fillText(pick('03   /   OBSTACLES', '03  /  障碍赛'), -10, 4.46)
+  c.fillText(pick('04  /  SKY LOOP', '04  /  跳跳乐'), 12, 4)
+  c.fillText(pick('01  /  ATRIUM', '01  /  两层楼'), 10, -2.38)
+  c.fillText(pick('02  /  TWIN PEAKS', '02  /  双峰山'), -10, -1.67)
   c.lineWidth = 0.1
   c.setLineDash([0.17, 0.22])
   c.strokeStyle = '#ffe89b'
@@ -124,7 +125,7 @@ function pitch(c) {
   c.strokeRect(27, -19, 15.5, 38)
   c.font = 'bold .66px Arial'
   c.fillStyle = '#ddf6e7'
-  c.fillText('TRACTION     /     LAB', 34.65, 3)
+  c.fillText(pick('TRACTION     /     LAB', '摩擦实验区'), 34.65, 3)
   // Fine turf flecks are baked once and cost no per-frame geometry.
   let seed = 77
   const random = () => (seed = Math.imul(seed, 16807) >>> 0) / 4294967296
@@ -215,7 +216,7 @@ export function stadium(scene) {
     c.fillStyle = '#e2f8eb'
     c.font = 'bold 56px Arial'
     c.textAlign = 'center'
-    c.fillText('MOTION  /  07', 320, 86)
+    c.fillText(pick('MOTION  /  07', '运动  /  07'), 320, 86)
   })
   const sign = plane(2.76, 0.55, [10, 2.91, -3.708], deckSign, 0)
   for (const { x, z, base } of trees) {
@@ -241,7 +242,7 @@ export function stadium(scene) {
     c.textAlign = 'center'
     c.font = 'bold 62px Arial'
     c.fillStyle = '#84f1d2'
-    c.fillText('MOTION LAB    /    200 M', 512, 85)
+    c.fillText(pick('MOTION LAB    /    200 M', '运动实验室    /    200 米'), 512, 85)
   })
   for (let s of [-1, 1]) {
     for (let n = 0; n < 10; n++) {
