@@ -266,28 +266,6 @@
       font: 600 18px 'Segoe UI';
       font-variant-numeric: tabular-nums;
     }
-    #panel {
-      border-top: 1px solid var(--line);
-      padding-top: 12px;
-    }
-    #panel div {
-      margin-top: 8px;
-    }
-    #panel select {
-      flex: 1;
-      font-size: 13px;
-      padding: 9px;
-      width: 120px;
-    }
-    #fall {
-      color: white;
-      background: #ca4832;
-      border-color: #ca4832;
-      font-weight: 600;
-    }
-    #fall:hover {
-      background: #ac3326;
-    }
     #csv {
       color: #00776c;
       font-size: 13px;
@@ -322,9 +300,6 @@
         gap: 6px;
         padding: 10px 18px;
       }
-      #panel {
-        padding-top: 8px;
-      }
       #actions {
         bottom: 14px;
       }
@@ -332,9 +307,6 @@
     @media (max-width: 1170px) {
       .bar button {
         padding: 8px;
-      }
-      .bar kbd {
-        display: none;
       }
       #instructions {
         font-size: 12px;
@@ -578,9 +550,6 @@
       #setup {
         gap: 7px;
       }
-      #panel {
-        padding-top: 3px;
-      }
       aside {
         padding-top: 8px;
         justify-content: start;
@@ -670,12 +639,7 @@
         padding: 9px 10px;
       }
     }
-    @media (max-width: 990px) {
-      #modes {
-        flex-wrap: wrap;
-        justify-content: center;
-      }
-    }
+
     #power {
       gap: 4px;
       padding: 8px 10px;
@@ -753,9 +717,6 @@
       .ticks button {
         padding: 3px 2px;
       }
-      #panel div {
-        margin-top: 4px;
-      }
       aside {
         gap: 6px;
         justify-content: flex-start;
@@ -794,9 +755,6 @@
         padding-block: 10px;
         gap: 7px;
       }
-      #panel div {
-        margin-top: 5px;
-      }
       #power {
         gap: 3px;
         padding: 6px 10px;
@@ -809,13 +767,6 @@
       #power {
         gap: 2px;
         padding: 4px 8px;
-      }
-      #panel {
-        padding-top: 4px;
-      }
-      #panel button,
-      #panel select {
-        padding-block: 6px;
       }
       aside {
         gap: 6px;
@@ -832,16 +783,6 @@
       padding: 7px 14px;
       font-size: 13px;
       pointer-events: none;
-    }
-
-    #getup {
-      position: absolute;
-      right: 18px;
-      bottom: 88px;
-      z-index: 6;
-      background: #143b46;
-      color: white;
-      padding: 10px 19px;
     }
 
     #routes {
@@ -888,8 +829,7 @@
         padding: 6px 15px;
         gap: 4px;
       }
-      #stats h2,
-      #panel h2 {
+      #stats h2 {
         font-size: 14px;
       }
       #stats .metric {
@@ -911,36 +851,9 @@
         padding: 5px;
         font-size: 11px;
       }
-      #getup {
-        right: 8px;
-        bottom: 76px;
-      }
       dialog {
         max-width: 94vw;
       }
-    }
-    #walkControls {
-      pointer-events: auto;
-      background: #fffffff5;
-      border-radius: 14px;
-      padding: 4px;
-      gap: 3px;
-    }
-    #walkControls button {
-      font-size: 13px;
-      min-height: 30px;
-      padding: 5px 12px;
-      border: 0;
-    }
-    #gaitMode {
-      background: #0d655d;
-      color: #fff;
-    }
-    #gaitMode:before {
-      content: '`';
-      font-size: 11px;
-      color: #d8fff1;
-      margin-right: 5px;
     }
     #actions {
       gap: 6px;
@@ -949,20 +862,8 @@
       padding: 6px 12px;
       font-size: 12px;
     }
-    #hazards {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 3px;
-    }
-    #hazards button {
-      font-size: 12px;
-      padding: 8px 2px;
-    }
     #dock {
       bottom: 149px;
-    }
-    #getup {
-      bottom: 148px;
     }
     #power .ticks {
       gap: 2px;
@@ -973,19 +874,12 @@
     #routes button {
       font-size: 12px;
     }
-    #panel h2 {
-      font-size: 14px;
-    }
     @media (max-height: 820px) and (min-width: 901px) {
       #power label {
         font-size: 11px;
       }
       #power .ticks button {
         font-size: 10px;
-      }
-      #hazards button {
-        padding: 5px 2px;
-        font-size: 11px;
       }
       #refLine,
       #explain {
@@ -1028,7 +922,6 @@
         height: 18px;
       }
     }
-    #walkControls button.on,
     #power .ticks button.on {
       background: #076f69;
       color: white;
@@ -1042,24 +935,12 @@
     #guideLine:empty {
       display: none;
     }
-    #walkControls button {
-      white-space: nowrap;
-    }
     #power .ticks button {
       font-size: clamp(10px, 0.77vw, 12px);
       white-space: nowrap;
     }
     #power input {
       min-width: 0;
-    }
-    #sweep {
-      position: absolute;
-      right: 162px;
-      bottom: 148px;
-      background: #076f69;
-      color: white;
-      padding: 10px 16px;
-      z-index: 6;
     }
     #views button {
       white-space: nowrap;
@@ -1076,27 +957,15 @@
       #views {
         max-width: 52%;
       }
-      #notice {top: 114px}
+      #notice {
+        top: 114px;
+      }
       #views button {
         font-size: 11px;
         padding: 7px 5px;
       }
     }
-    #kip {
-      position: absolute;
-      right: 320px;
-      bottom: 148px;
-      background: #17596f;
-      color: white;
-      padding: 10px 15px;
-      z-index: 6;
-    }
-    @media (max-width: 750px) {
-      #kip {
-        right: 12px;
-        bottom: 195px;
-      }
-    }
+
     #stats {
       gap: clamp(7px, 1.3vh, 16px);
     }
@@ -1208,31 +1077,6 @@
     html:lang(en) #power .ticks button::first-line {
       font-weight: 600;
     }
-    html:lang(en) #modes {
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    html:lang(en) #modes button {
-      padding: 8px 7px;
-    }
-    html:lang(en) #gaitMode:before {
-      content: '`  Gait';
-    }
-    html:lang(zh) #gaitMode:before {
-      content: '`　当前';
-    }
-    #recovery {
-      position: absolute;
-      bottom: 150px;
-      right: 18px;
-      display: flex;
-      gap: 7px;
-      z-index: 6;
-    }
-    #recovery button {
-      position: static;
-      padding: 9px 13px;
-    }
     #helpBox {
       max-width: min(640px, 94vw);
       max-height: 84dvh;
@@ -1251,19 +1095,8 @@
       header em {
         display: none;
       }
-      #modes button {
-        padding-inline: 6px;
-      }
     }
     @media (max-width: 820px) {
-      #recovery {
-        bottom: 158px;
-        right: 10px;
-      }
-      #recovery button {
-        font-size: 12px;
-        padding: 7px;
-      }
       #views button {
         font-size: 11px;
         padding: 6px;
@@ -1286,14 +1119,6 @@
       #language button {
         padding: 4px 6px;
       }
-      #walkControls {
-        flex-wrap: wrap;
-        justify-content: center;
-      }
-      #walkControls button {
-        padding: 5px 7px;
-        font-size: 12px;
-      }
       #rest {
         max-width: 92%;
         white-space: normal;
@@ -1309,9 +1134,6 @@
       }
       #sub {
         display: none;
-      }
-      #hazards button {
-        font-size: 11px;
       }
     }
     @media (max-width: 500px) {
@@ -1335,25 +1157,205 @@
       #views button {
         padding: 4px;
       }
-      #modes {
-        row-gap: 0;
-      }
-      #recovery {
-        bottom: 185px;
-        left: 6px;
-        right: 6px;
-        justify-content: center;
-        flex-wrap: wrap;
-      }
       #actions {
         left: 4px;
         right: 4px;
       }
-      #walkControls button {
-        padding-inline: 5px;
-      }
       aside {
         padding-inline: 12px;
+      }
+    }
+    /* Keep the gait selector, presets and actions in one strip, with fall trials below. */
+    #scene {
+      container-type: inline-size;
+    }
+    #actions {
+      left: 8px;
+      right: 8px;
+      bottom: 14px;
+      gap: 6px;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    #actions .bar {
+      gap: 3px;
+      padding: 5px;
+      max-width: 100%;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    #actions button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 8px;
+      font-size: 13px;
+    }
+    #actions kbd,
+    header kbd {
+      display: inline-block;
+      margin: 0;
+      min-width: 19px;
+      font-size: 11px;
+      line-height: 16px;
+      padding: 0 4px;
+    }
+    header kbd {
+      margin-right: 5px;
+    }
+    #actions #gaitMode {
+      background: #0d655d;
+      color: #fff;
+    }
+    #gaitMode kbd {
+      font-family: Consolas, monospace;
+      font-size: 15px;
+    }
+    #actions #trials {
+      background: #103345f2;
+      color: white;
+    }
+    #trials strong {
+      font-size: 12px;
+      color: #aed0da;
+      padding: 0 9px;
+    }
+    #hazards {
+      display: contents;
+    }
+    #trials button {
+      color: #f6fcff;
+    }
+    #trials button:hover {
+      background: #28556c;
+    }
+    #trials kbd {
+      color: #ddf5fa;
+      background: #ffffff12;
+      border-color: #ffffff40;
+    }
+    #trials button.on {
+      background: #246b72;
+    }
+    #trials #fall {
+      background: #ffffff18;
+    }
+    #trials #fall.rise {
+      background: #007d73;
+    }
+    #actions #recovery button {
+      color: #0b625d;
+    }
+    #actions #recovery {
+      background: #effffbfa;
+    }
+    #panelFooter {
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+    @container (max-width:1200px) {
+      #actions .bar {
+        gap: 2px;
+      }
+      #actions button {
+        font-size: 12px;
+        padding: 7px 5px;
+        gap: 4px;
+      }
+    }
+    @container (min-width:810px) and (max-width:1050px) {
+      #actions #modes button {
+        flex-direction: column;
+        gap: 3px;
+        padding: 5px 6px;
+      }
+    }
+    @container (max-width:809px) {
+      #actions #modes {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        width: 100%;
+      }
+      #actions #modes button {
+        font-size: 11px;
+        padding: 5px 2px;
+        white-space: normal;
+        line-height: 1.15;
+      }
+      #actions #auto {
+        grid-column: span 2;
+      }
+      #actions #trials button {
+        padding: 6px 4px;
+        font-size: 11px;
+      }
+      #trials strong {
+        padding: 0 4px;
+      }
+      #actions kbd {
+        min-width: 16px;
+        padding: 0 3px;
+      }
+    }
+    @container (max-width:610px) {
+      #gl {
+        height: calc(100% - var(--strip-height, 210px));
+      }
+      #actions {
+        bottom: 10px;
+      }
+      #recovery {
+        max-width: 100%;
+      }
+      #actions #modes {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      #actions #modes button {
+        justify-content: flex-start;
+        padding: 4px;
+      }
+      #actions #auto {
+        grid-column: 1/-1;
+        justify-content: center;
+      }
+      #actions #trials {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        width: 100%;
+      }
+      #trials strong {
+        display: none;
+      }
+      #actions #trials button {
+        white-space: normal;
+        line-height: 1.15;
+      }
+      #actions #recovery button {
+        padding: 5px;
+        font-size: 11px;
+      }
+      #instructions {
+        display: none;
+      }
+      #dock {
+        display: none;
+      }
+    }
+    @media (max-width: 740px) {
+      header kbd {
+        min-width: 14px;
+        margin-right: 3px;
+        padding: 0 3px;
+      }
+      header button {
+        font-size: 11px;
+        padding: 4px 6px;
+      }
+    }
+    @media (max-width: 610px) {
+      #scene {
+        min-height: 700px;
+        background: #dce9ed;
       }
     }
   </style>
@@ -1382,8 +1384,10 @@
         <option value="auto" data-zh="自动画质">Auto quality</option>
         <option value="lite" data-zh="流畅">Performance</option>
         <option value="high" data-zh="高清">High quality</option></select
-      ><span id="clock"></span><button id="pause">Pause</button
-      ><button id="reset" data-zh="重置">Reset</button><button id="help" data-zh="操作说明">Help</button>
+      ><span id="clock"></span
+      ><button id="pause" aria-keyshortcuts="P"><kbd>P</kbd><span id="pauseLabel">Pause</span></button
+      ><button id="reset" aria-keyshortcuts="R"><kbd>R</kbd><span data-zh="重置">Reset</span></button
+      ><button id="help" data-zh="操作说明">Help</button>
     </div>
   </header>
   <main>
@@ -1410,33 +1414,45 @@
       </div>
       <div id="free" hidden data-zh="Ctrl　自由观察 · 松开回正">Ctrl · Free look · Release to recenter</div>
       <div id="pin" data-zh="拖动左臂">Drag left arm</div>
-      <div id="recovery">
-        <button id="kip" hidden data-zh="K　鲤鱼打挺">K　Kip-up</button
-        ><button id="sweep" hidden data-zh="Y　托马斯起身">Y　Flare rise</button
-        ><button id="getup" hidden>G　Push up</button>
-      </div>
       <div id="actions">
-        <div class="group" id="walkControls">
+        <div id="instructions">WASD move · Drag to orbit · Scroll to zoom</div>
+        <div class="bar" id="recovery" hidden>
+          <button id="getup"><kbd>G</kbd><span id="riseLabel">Push up</span></button>
+          <button id="sweep"><kbd>Y</kbd><span data-zh="托马斯起身">Flare rise</span></button>
+          <button id="kip"><kbd>K</kbd><span data-zh="鲤鱼打挺">Kip-up</span></button>
+        </div>
+        <div class="bar" id="modes">
           <button
             id="gaitMode"
-            title="Press the backtick key to switch between walking and running"
-            data-zh-title="反引号切换走跑"
+            title="Switch between walking and running"
+            data-zh-title="切换走路和跑步"
+            aria-keyshortcuts="`"
           >
-            Walk</button
-          ><button id="auto">Auto move</button><button id="roll" data-zh="T　前滚">T　Roll</button
-          ><button id="office" data-zh="O　办公">O　Desk work</button>
+            <kbd>`</kbd><span id="gaitLabel">Walk</span>
+          </button>
+          <button data-preset="1"><kbd>1</kbd><span>Slow walk</span></button>
+          <button data-preset="2"><kbd>2</kbd><span>Brisk walk</span></button>
+          <button data-preset="3"><kbd>3</kbd><span>Race walk</span></button>
+          <button data-action="jump"><kbd data-zh="空格">Space</kbd><span data-zh="跳跃">Jump</span></button>
+          <button data-action="crouch"><kbd>Q</kbd><span>Crouch</span></button>
+          <button data-action="sit"><kbd>C</kbd><span>Sit</span></button>
+          <button data-action="bounce"><kbd>B</kbd><span data-zh="抖腿">Leg bounce</span></button>
+          <button data-action="wave"><kbd>H</kbd><span data-zh="招手">Wave</span></button>
+          <button data-action="scratch"><kbd>J</kbd><span data-zh="挠头">Scratch head</span></button>
+          <button id="roll"><kbd>T</kbd><span data-zh="前滚">Roll</span></button>
+          <button id="office"><kbd>O</kbd><span data-zh="办公">Desk work</span></button>
+          <button id="auto"><kbd>Z</kbd><span id="autoLabel">Auto move</span></button>
         </div>
-        <div id="instructions">WASD move · Backtick switches gait · Drag to orbit · Scroll to zoom</div>
-        <div class="bar" id="modes">
-          <button class="on"><kbd>1</kbd><span data-zh="走路">Walk</span></button
-          ><button><kbd>2</kbd><span data-zh="慢跑">Jog</span></button
-          ><button><kbd>3</kbd><span data-zh="快跑">Run</span></button
-          ><button data-action="jump"><kbd data-zh="空格">Space</kbd><span data-zh="跳跃">Jump</span></button
-          ><button data-action="crouch"><kbd>Q</kbd><span data-zh="下蹲">Crouch</span></button
-          ><button data-action="sit"><kbd>C</kbd><span data-zh="坐下">Sit</span></button
-          ><button data-action="bounce"><kbd>B</kbd><span data-zh="抖腿">Leg bounce</span></button
-          ><button data-action="wave"><kbd>H</kbd><span data-zh="招手">Wave</span></button
-          ><button data-action="scratch"><kbd>J</kbd><span data-zh="挠头">Scratch head</span></button>
+        <div class="bar" id="trials">
+          <strong data-zh="跌倒实验">Fall trials</strong>
+          <div id="hazards">
+            <button data-kind="trip"><kbd>4</kbd><span data-zh="横挡">Barrier</span></button>
+            <button data-kind="stairs"><kbd>5</kbd><span data-zh="楼梯">Stairs</span></button>
+            <button data-kind="stool"><kbd>6</kbd><span data-zh="板凳">Stool</span></button>
+            <button data-kind="slip"><kbd>7</kbd><span data-zh="失摩擦">Slip</span></button>
+            <button data-kind="limp"><kbd>8</kbd><span data-zh="失去意识">Lose consciousness</span></button>
+          </div>
+          <button id="fall"><kbd>F</kbd><span id="fallLabel">Repeat</span></button>
         </div>
       </div>
     </section>
@@ -1513,27 +1529,7 @@
           ><small data-zh="当前">Now</small>
         </div>
       </div>
-      <div id="panel">
-        <div class="between">
-          <h2 data-zh="跌倒实验">Fall trials</h2>
-          <small data-zh="点选或按 4–8　·　F 重复">Click or press 4–8 · F repeats</small>
-        </div>
-        <div id="hazards">
-          <button data-zh="4 横挡">4 Barrier</button><button data-zh="5 楼梯">5 Stairs</button
-          ><button data-zh="6 板凳">6 Stool</button><button data-zh="7 失摩擦">7 Slip</button
-          ><button data-zh="8 失撑">8 Collapse</button>
-        </div>
-        <div class="group" hidden>
-          <select id="kind" aria-label="Disturbance" data-zh-aria="摔倒类型">
-            <option value="trip" data-zh="4　固定障碍">4 Fixed barrier</option>
-            <option value="stairs" data-zh="5　三级台阶">5 Three steps</option>
-            <option value="stool" data-zh="6　可踢板凳">6 Movable stool</option>
-            <option value="slip" data-zh="7　切换零摩擦">7 Toggle zero friction</option>
-            <option value="limp" data-zh="8　失去支撑">8 Remove active support</option></select
-          ><button id="fall">Trigger F</button>
-        </div>
-      </div>
-      <div class="between">
+      <div class="between" id="panelFooter">
         <span id="note" data-zh="本轮运动记录 · 最多 10 分钟">Current trial · Up to 10 min</span
         ><button id="csv" data-zh="导出 CSV">Export CSV</button>
       </div>
@@ -1544,8 +1540,8 @@
     <div lang="en">
       <p>
         <b>Getting started</b>　Use WASD to move relative to the camera. The backtick key switches between
-        walking and running. Keys 1, 2 and 3 set effort within that gait. Auto move keeps you moving until you
-        stop it or press a movement key. Choose Track and Auto move to follow the oval.
+        walking and running. Keys 1, 2 and 3 set effort within that gait. Press Z to start or stop automatic
+        movement. A movement key also stops it. Choose Track and Auto move to follow the oval.
       </p>
       <p>
         <b>Camera</b>　Drag the scene to orbit and scroll to zoom. V follows the body, M shows the whole field
@@ -1581,13 +1577,14 @@
       </p>
       <p>
         <b>Fall trials</b>　Use 4 for a barrier, 5 for stairs and 6 for a movable stool. Walk into the
-        obstacle to make contact. Key 7 switches ground friction off or on. Key 8 removes active support. F
-        repeats the selected disturbance while upright. A loss of balance can end in recovery.
+        obstacle to make contact. Key 7 switches ground friction off or on. Key 8 simulates loss of
+        consciousness by releasing active support. Press F to repeat the selected disturbance while upright or
+        to get up after a fall. A loss of balance can end in recovery.
       </p>
       <p>
         <b>Rolling and getting up</b>　T initiates a forward roll. The body tries to tuck and transfer weight
-        to the feet before standing. If stuck or down, press G for a hand-assisted rise, Y for a flare-style
-        sweep or K for a kip-up. Recovery may wait until sliding slows.
+        to the feet before standing. If stuck or down, press F or G for a hand-assisted rise, Y for a
+        flare-style sweep or K for a kip-up. Recovery may wait until sliding slows.
       </p>
       <p>
         <b>Palm friction</b>　Open Terrain &amp; body and adjust Palm friction from 0× to 2×. At 1× the hand
@@ -1613,22 +1610,22 @@
     <div lang="zh-CN">
       <p>
         <b>手掌摩擦</b>　「场地与人物」中可在 0–2× 之间调整。1× 沿用接触面的基准值，0×
-        关闭手部与环境之间的摩擦。按 8 失撑，倒地后按 G 起身。左上角显示左右手相对接触面的滑速，低于 0.04 m/s
-        标作接触稳定。
+        关闭手部与环境之间的摩擦。按 8 模拟失去意识，倒地后按 F 或 G
+        起身。左上角显示左右手相对接触面的滑速，低于 0.04 m/s 标作接触稳定。
       </p>
       <p>
         <b>前滚与办公</b>　T
         尝试前滚，手脚支撑、惯性与地面接触共同决定成败。滚过背部后先收腿，足底稳定承重再伸髋站起，卡住可按
         G，倒地后 Y 尝试托马斯式掌撑环扫起身，K 尝试鲤鱼打挺，U 切换灰白罩袍。需要手部支撑和抓地力。O
         进入或退出办公，坐稳后自动切换屏幕、键鼠和视线。滚轮拉近，按 Ctrl
-        拖动观察。办公桌椅具有碰撞体，失撑时仍保留。显示器、键鼠和盆栽是布景。
+        拖动观察。办公桌椅具有碰撞体，模拟失去意识时仍保留。显示器、键鼠和盆栽是布景。
       </p>
       <p>
         <b>跃高与转弯</b
         >　空格起跳后，左上角显示离地至最高点的全身质心增高。转向侧倾随速度和转弯半径变化，急打方向可能失衡。沿跑道自动前进会提前为弯道减速，中央直线适合比较四个移动方向。
       </p>
       <p>
-        <b>起身与暂停</b>　摔倒后按 G 或点击撑地起身，动作过快会先等滑行减速。失焦、切屏自动暂停，按 P
+        <b>起身与暂停</b>　摔倒后按 F、G 或点击撑地起身，动作过快会先等滑行减速。失焦、切屏自动暂停，按 P
         或点击继续。Alt 解放鼠标，解放后可点刻度。画质可选流畅。
       </p>
       <p>
@@ -1638,8 +1635,8 @@
         Alt」或按住场地拖动。右栏「场地与人物」调参数和选择起点。重置清空记录。
       </p>
       <p>
-        <b>移动</b>　WASD 相对镜头移动。反引号键切换走路和跑步。数字 1 / 2 / 3
-        只设置烈度。点击自动前进后再点可停止。空格起跳。
+        <b>移动</b>　WASD 相对镜头移动。反引号键切换走路和跑步。数字 1 / 2 / 3 只设置烈度。按 Z
+        或点击自动前进，再按一次即可停止。空格起跳。
       </p>
       <p>
         <b>烈度与肌力</b>　↑↓ 调运动烈度，←→
@@ -1668,8 +1665,9 @@
         烈度对比不同柔韧性。按 Q 深蹲，静止时在平地上脚掌与地面保持接触。
       </p>
       <p>
-        <b>危险条件</b>　4 固定障碍，5 生成台阶，6 可踢板凳，7 关闭或恢复地面摩擦，8 失去主动支撑。F
-        触发所选项。生成物在身体前方，继续走才会接触。冰面、高摩擦和起伏路可被动触发失衡。R 复位，P
+        <b>危险条件</b>　4 固定障碍，5 生成台阶，6 可踢板凳，7 关闭或恢复地面摩擦，8
+        模拟失去意识，撤去主动支撑。站立时按 F 重复触发所选项，倒地后按 F 或 G
+        起身。生成物在身体前方，继续走才会接触。冰面、高摩擦和起伏路可被动触发失衡。R 复位，P
         暂停。失衡不保证一定跌倒。
       </p>
       <p>

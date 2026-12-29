@@ -4,7 +4,9 @@
 
 Explore how a body moves, loses balance and gets back up in an interactive 3D environment. Change the effort, strength, flexibility or surface underfoot, then inspect what happened at the joints and contact points. You can also use the lab to prototype and test **wearable device algorithms** against repeatable movement scenarios.
 
-[![A running trial with live foot support, pelvis speed and center-of-mass height](preview.png)](https://cataguo.github.io/human-motion-lab/)
+[![Fallen on ice with one hand near the head](examples/ice-fall.png)](https://cataguo.github.io/human-motion-lab/)
+
+[![Arms spread during a recovery step on ice](examples/ice-balance.png)](https://cataguo.github.io/human-motion-lab/)
 
 Use a desktop browser with WebGL 2, a keyboard and a mouse. The simulator runs in your browser without installation or sign-in. The interface opens in English by default. Use **EN / 中文** at the top to switch languages during a trial. Your browser remembers your choice when local storage is available. For offline use, save [index.html](index.html) and open it locally.
 
@@ -12,7 +14,7 @@ Use a desktop browser with WebGL 2, a keyboard and a mouse. The simulator runs i
 
 1. Hold **W**, then tap the **backtick** key to switch between walking and running. Press **1**, **2** or **3** to change effort. Watch how the feet leave the ground and how the blue height trace changes.
 2. Press **Space** while moving. Try again from a standstill. Compare the arm swing, lead leg and rise of the center of mass after takeoff. Use **L** for slow motion.
-3. Open **Terrain & body** and select **Replay · Brisk walk onto ice**. Release the movement keys. Watch the feet, torso and hands as grip changes. Press **G** after a fall to try getting up.
+3. Open **Terrain & body** and select **Replay · Brisk walk onto ice**. Release the movement keys. Watch the feet, torso and hands as grip changes. Press **F** or **G** after a fall to try getting up.
 4. Press **P** to pause. Use **Export CSV** to save the trial before resetting, changing starting points or applying a new body size. Switching away from the window also pauses the simulation.
 
 ## Design philosophy
@@ -43,7 +45,7 @@ We encode goals and response rules, leaving the solver to determine the final se
 | Crouch or move low | **Q**, then **WASD** | Lowering the pelvis changes the available support margin. **Q** requests a return to standing. |
 | Jump | **Space** | Approach speed and foot loading influence takeoff, knee drive, flight posture and landing. |
 | Roll forward | **T** | The body crouches, tucks and tries to transfer support through the roll and back to the feet. |
-| Get up | **G / Y / K** after falling | Try a hand-assisted rise, a flare-style leg sweep or a kip-up. Grip, support and momentum affect completion. |
+| Get up | **F** or **G**, **Y**, **K** after falling | Try a hand-assisted rise, a flare-style leg sweep or a kip-up. Grip, support and momentum affect completion. |
 | Sit and move the legs | **C / B** | Sit with hands on the knees. Toggle leg bouncing without leaving the chair. |
 | Move the upper body | **H / J** or drag the left arm | Wave, scratch the head or guide the arm manually. These motions are useful for testing false step counts. |
 | Work at a desk | **O** | The model switches among typing, mouse movement, two displays and looking down while the legs move. The desk and chair have collision geometry. |
@@ -63,7 +65,7 @@ These are rules and feedback controllers inspired by protective behavior. Their 
 | Takeoff, descent and renewed foot contact | Shift gaze toward the estimated landing area, prepare the legs and flex on landing. |
 | Hands or feet regain support during recovery | Adjust the transfer of weight and the pace of rising as contact load and hand slip change. |
 
-**Disturbances are separate from fall detection.** Press **4** for a fixed barrier, **5** for stairs, **6** for a movable stool or **7** to toggle ground friction. A stationary person can remain upright when an obstacle appears. **8** removes active support and suppresses protective reaching, leaving gravity, passive joint response and contacts to shape the collapse. **F** repeats the selected disturbance while upright.
+**Disturbances are separate from fall detection.** Press **4** for a fixed barrier, **5** for stairs, **6** for a movable stool or **7** to toggle ground friction. A stationary person can remain upright when an obstacle appears. **8** simulates loss of consciousness. It removes active support and suppresses protective reaching, leaving gravity, passive joint response and contacts to shape the collapse. **F** repeats the selected disturbance while upright. Once down, **F** or **G** requests a hand-assisted rise.
 
 The [fall reference](reference.js) evaluates head and pelvis height, torso tilt and sustained evidence of contact. The exported `fallen` flag can therefore change later than the first impact. It describes a simulated outcome and says nothing about the medical cause.
 
@@ -116,7 +118,7 @@ To test a device algorithm, choose a mounting point and orientation on a body se
 
 - **Ice entry.** The replay resets the model to 180 cm, 72 kg, 80% walking effort, 1× strength, flexibility and palm friction, with seed 101. Ordinary resets can change the seed.
 - **Palm friction.** Set **Palm friction** to 1×, press **8**, wait for the body to settle and press **G**. Repeat with 0×. The upper-left readout shows the relative slip speed of each loaded hand. The model treats the whole hand collider as a palm.
-- **Explore the field.** Choose a starting point for the 200 m track, twin hills, furnished two-story building, obstacle course, jumping platforms, spiral slide, ice, high-grip lane or uneven terrain. Select the track and **Auto move** for automatic laps.
+- **Explore the field.** Choose a starting point for the 200 m track, twin hills, furnished two-story building, obstacle course, jumping platforms, spiral slide, ice, high-grip lane or uneven terrain. Select the track and press **Z** for automatic laps.
 
 <details>
 <summary>How to read the plots and the 62-column CSV</summary>
@@ -142,6 +144,7 @@ The palm slider ranges from 0× to 2×. At 1×, the nominal coefficient is 0.81 
 | **V / M / L** | Follow, overhead view, slow motion |
 | **Alt / Ctrl** | Toggle third-person mouse capture / hold to look around independently |
 | Drag the scene / scroll | Orbit / zoom |
+| **Z** | Start or stop automatic movement |
 | **U / P / R** | Toggle robe / pause or resume / reset |
 
 ## Build and test

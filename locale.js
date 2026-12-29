@@ -72,9 +72,9 @@ const english = {
   '退出第三人称 Alt': 'Exit view Alt',
   暂停: 'Pause',
   继续: 'Resume',
-  '触发 F': 'Trigger F',
+  重复: 'Repeat',
+  爬起: 'Get up',
   起身中: 'Getting up',
-  '起身 G': 'Get up G',
   'WASD 移动　·　Ctrl 环顾　·　Alt 退出第三人称　·　反引号切走跑':
     'WASD move · Ctrl look around · Alt exit · Backtick switches gait',
   'WASD 移动　·　拖动左臂或场地　·　Alt 第三人称　·　滚轮缩放':
@@ -93,7 +93,7 @@ const english = {
   抓地突变: 'Grip change',
   地形失衡: 'Uneven footing',
   支撑不足: 'Insufficient support',
-  失去支撑: 'Collapse',
+  失去意识: 'Loss of consciousness',
   螺旋滑梯: 'Spiral slide',
   鲤鱼打挺: 'Kip-up',
   托马斯起身: 'Flare rise',
@@ -132,7 +132,6 @@ const english = {
   挠头: 'Scratching head',
   等待离地: 'Preparing for takeoff',
   减速后起身: 'Waiting to slow',
-  'G　撑地起身': 'G　Push up',
   直立: 'Upright',
   已倒地: 'Fallen',
   低姿态待确认: 'Checking low pose',

@@ -68,6 +68,37 @@ async function smoke() {
     assert.match(await page.locator('#helpBox').innerText(), /Palm friction/)
     await page.evaluate(() => document.querySelector('#close').click())
     await photo('standing')
+    const modes = page.locator('#modes button')
+    assert.deepEqual(await modes.evaluateAll((els) => els.map((el) => el.querySelector('kbd').textContent)), [
+      '`',
+      '1',
+      '2',
+      '3',
+      'Space',
+      'Q',
+      'C',
+      'B',
+      'H',
+      'J',
+      'T',
+      'O',
+      'Z',
+    ])
+    assert.ok(
+      await page.evaluate(
+        () =>
+          document.querySelector('#trials').getBoundingClientRect().top >=
+          document.querySelector('#modes').getBoundingClientRect().bottom
+      )
+    )
+    await key('z')
+    await step(840)
+    assert.equal(await read('autoLabel'), 'Stop')
+    assert.ok(parseFloat(await read('velocity')) > 0)
+    await page.evaluate(() => document.querySelector('#auto').click())
+    assert.equal(await read('autoLabel'), 'Auto move')
+    await key('r')
+    await step(720)
     await key('Backquote')
     await key('2')
     await page.keyboard.down('w')
@@ -147,7 +178,7 @@ async function smoke() {
     await key('p')
     const paused = await state()
     await language('zh-CN')
-    assert.equal(await read('pause'), '继续')
+    assert.equal(await read('pauseLabel'), '继续')
     assert.equal(await page.locator('#palm').inputValue(), '0')
     await page.evaluate(() => document.querySelector('#help').click())
     assert.match(await page.locator('#helpBox').innerText(), /手掌摩擦/)
@@ -155,7 +186,7 @@ async function smoke() {
     await language('en')
     await step(240)
     assert.deepEqual(await state(), paused)
-    assert.equal(await read('pause'), 'Resume')
+    assert.equal(await read('pauseLabel'), 'Resume')
     await english()
     await page.evaluate(() => document.querySelector('#replay').click())
     assert.equal(await page.locator('#palm').inputValue(), '1')
@@ -173,11 +204,19 @@ async function smoke() {
     await step(800)
     await key('8')
     await step(2550)
-    await key('g')
+    assert.equal(await read('fallLabel'), 'Get up')
+    assert.equal(await read('act'), 'Loss of consciousness')
+    await language('zh-CN')
+    assert.equal(await read('fallLabel'), '爬起')
+    assert.equal(await read('act'), '失去意识')
+    await language('en')
+    await key('f')
     await step(760)
     await english()
     await photo('palm')
     await step(3400)
+    assert.equal(await read('fallLabel'), 'Repeat')
+    assert.equal(await read('act'), 'Standing')
     const next = page.waitForEvent('download')
     await page.evaluate(() => document.querySelector('#csv').click())
     await (await next).saveAs('artifacts/palm.csv')
@@ -192,6 +231,12 @@ async function smoke() {
       assert.ok(sample.some((r) => +r.at(i) > 0.1 && +r.at(i + 1) > 0 && r.at(i + 2) !== ''))
     }
     assert.deepEqual(errors, [])
+    await page.evaluate(() => document.querySelector('#hazards [data-kind="slip"]').click())
+    await step(240)
+    assert.equal(await read('zoneText'), 'No grip')
+    await key('f')
+    await step(240)
+    assert.notEqual(await read('zoneText'), 'No grip')
     await language('zh-CN')
     await page.reload()
     await step(600)

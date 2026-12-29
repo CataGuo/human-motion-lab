@@ -60,7 +60,7 @@ const txt = (id, v) => {
   if (el.textContent !== value) el.textContent = value
 }
 const views = $$('#views button'),
-  buttons = $$('#modes button')
+  buttons = $$('#modes [data-preset], #modes [data-action]')
 let third = false,
   startHeight = 0,
   startYaw = 0,
@@ -76,7 +76,15 @@ let third = false,
   lap = 0,
   travel = 0,
   priorTrack = null
-const hazards = ['trip', 'stairs', 'stool', 'slip', 'limp']
+const hazards = $$('#hazards button')
+let selectedHazard = hazards[0].dataset.kind,
+  wasDown = false
+// Keep the map clear of the controls when the action strip wraps.
+new ResizeObserver(() => {
+  const reserve = stage.clientHeight - $('#actions').offsetTop + 10
+  $('#dock').style.bottom = reserve + 'px'
+  stage.style.setProperty('--strip-height', reserve + 'px')
+}).observe($('#actions'))
 const names = {
   roll: '前滚',
   park: '器械碰撞',
@@ -90,7 +98,7 @@ const names = {
   sticky: '抓地突变',
   rough: '地形失衡',
   field: '支撑不足',
-  limp: '失去支撑',
+  limp: '失去意识',
 }
 function toast(message) {
   clearTimeout(toastTimer)
@@ -133,8 +141,8 @@ document.addEventListener('mousemove', (e) => {
   view.move(e.movementX, e.movementY)
 })
 function resize() {
-  const w = stage.clientWidth,
-    h = stage.clientHeight
+  const w = canvas.clientWidth,
+    h = canvas.clientHeight
   const quality = $('#quality').value
   const ratio =
     quality === 'high'
@@ -147,7 +155,7 @@ function resize() {
   camera.aspect = w / h
   camera.updateProjectionMatrix()
 }
-new ResizeObserver(resize).observe(stage)
+new ResizeObserver(resize).observe(canvas)
 resize()
 $('#quality').onchange = () => {
   adaptive = 1
@@ -193,9 +201,8 @@ function reset(
   orbit = startYaw
   pitch = 0.28
   dist = 4.7
-  txt('pause', '暂停')
-  txt('fall', '触发 F')
-  $('#kind').disabled = false
+  txt('pauseLabel', '暂停')
+  wasDown = false
   $('#apply').classList.remove('on')
   for (const i of [0, 1, 3]) views[i].classList.toggle('on', i === (third ? 3 : 0))
 
@@ -224,7 +231,7 @@ function togglePause() {
   $('#rest').hidden = true
   accum = 0
   prev = performance.now()
-  txt('pause', paused ? '继续' : '暂停')
+  txt('pauseLabel', paused ? '继续' : '暂停')
   keys.clear()
   draw()
 }
@@ -240,7 +247,7 @@ function suspend() {
   sleeping = true
   paused = true
   $('#rest').hidden = false
-  txt('pause', '继续')
+  txt('pauseLabel', '继续')
 }
 function toggleView(i) {
   if (i === 2) {
@@ -287,7 +294,7 @@ function gesture(name) {
       gesture('rise')
       return
     }
-    human.fall($('#kind').value)
+    human.fall(selectedHazard)
     if (human.event) toast(human.event)
     return
   }
@@ -309,14 +316,15 @@ function gaitSwitch() {
 }
 function updateMode() {
   const list = cfg.runMode ? ['慢跑', '快跑', '冲刺'] : ['慢走', '快走', '竞走']
-  txt('gaitMode', cfg.runMode ? '跑步' : '走路')
+  txt('gaitLabel', cfg.runMode ? '跑步' : '走路')
   buttons.slice(0, 3).forEach((b, i) => {
     const v = (cfg.runMode ? [30, 60, 100] : [23, 80, 100])[i]
     const caption = b.querySelector('span')
     if (caption.textContent !== t(list[i])) caption.textContent = t(list[i])
     b.classList.toggle('on', cfg.intensity === v)
   })
-  txt('auto', auto ? '停止' : '自动前进')
+  txt('autoLabel', auto ? '停止' : '自动前进')
+  $('#auto').classList.toggle('on', auto)
 }
 for (const id of ['roll', 'office']) $('#' + id).onclick = () => gesture(id)
 $('#gaitMode').onclick = gaitSwitch
@@ -366,14 +374,12 @@ $('#straight').onclick = () => {
 $('#reset').onclick = () => reset()
 $('#pause').onclick = togglePause
 $('#fall').onclick = () => gesture('fall')
-$$('#hazards button').forEach(
-  (b, i) =>
-    (b.onclick = () => {
-      if (human.drop) return
-      $('#kind').value = hazards[i]
-      gesture('fall')
-    })
-)
+for (const button of hazards)
+  button.onclick = () => {
+    if (human.drop) return
+    selectedHazard = button.dataset.kind
+    gesture('fall')
+  }
 $('#kip').onclick = () => gesture('kip')
 $('#sweep').onclick = () => gesture('sweep')
 $('#getup').onclick = () => gesture('rise')
@@ -421,8 +427,9 @@ document.addEventListener('keydown', (e) => {
   if (k === 'KeyV') toggleView(0)
   if (k === 'KeyM') toggleView(1)
   if (k === 'KeyL') toggleView(2)
+  if (k === 'KeyZ') $('#auto').click()
   if (/^Digit[4-8]$/.test(k) && !human.drop) {
-    $('#kind').value = hazards[+k.at(-1) - 4]
+    selectedHazard = hazards[+k.at(-1) - 4].dataset.kind
     gesture('fall')
   }
   if (['KeyW', 'KeyS', 'KeyA', 'KeyD'].includes(k)) {
@@ -582,15 +589,13 @@ function sample() {
   }
   if (human.drop) {
     if (human.rig.kind !== 'roll') auto = false
-    $('#kind').disabled = true
-    txt('fall', human.rig.rising ? '起身中' : '起身 G')
-  } else if ($('#kind').disabled) {
+    wasDown = true
+  } else if (wasDown) {
     if (third && !view.ctrl && human.rig.kind !== 'roll') {
       orbit = human.yaw
       view.reset(orbit, pitch)
     }
-    $('#kind').disabled = false
-    txt('fall', '触发 F')
+    wasDown = false
     heading = orbit
   }
   rec.push([
@@ -746,13 +751,17 @@ function draw() {
                                   ? '散步'
                                   : '蹒跚'
   const rig = h.rig
-  $$('#hazards button').forEach((b, i) => {
+  for (const b of hazards) {
     b.disabled = !!h.drop
-    b.classList.toggle('on', hazards[i] === $('#kind').value)
-  })
+    b.classList.toggle('on', b.dataset.kind === selectedHazard)
+  }
   map(h, orbit)
-  $('#getup').hidden = !h.drop || !!rig.rising || !!h.roll
-  $('#kip').hidden = $('#sweep').hidden = $('#getup').hidden
+  const recovering = !!h.drop && !rig.rising && !h.roll
+  $('#recovery').hidden = !recovering
+  $('#instructions').hidden = recovering
+  $('#fall').disabled = !!rig.rising
+  $('#fall').classList.toggle('rise', recovering)
+  txt('fallLabel', rig.rising ? '起身中' : h.drop ? '爬起' : '重复')
   $('#roll').classList.toggle('on', !!h.roll)
   $('#office').classList.toggle('on', !!h.office)
   txt(
@@ -767,7 +776,7 @@ function draw() {
         ? '等待离地'
         : ''
   )
-  txt('getup', rig.pending ? '减速后起身' : 'G　撑地起身')
+  txt('riseLabel', rig.pending ? '减速后起身' : pick('Push up', '撑地起身'))
   txt('ground', t(h.reference.state) + pick(' · Trunk ', ' · 躯干 ') + Math.round(h.reference.tilt) + '°')
   txt(
     'guideLine',
@@ -921,8 +930,7 @@ let prev = performance.now(),
 controls(reset, () => human)
 onLanguageChange(() => {
   viewLabels()
-  txt('pause', paused ? '继续' : '暂停')
-  txt('fall', human.drop ? (human.rig.rising ? '起身中' : '起身 G') : '触发 F')
+  txt('pauseLabel', paused ? '继续' : '暂停')
   txt('notice', notice)
   reference(human.cfg)
   draw()
