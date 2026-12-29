@@ -134,7 +134,7 @@ To test a device algorithm, choose a mounting point and orientation on a body se
 
 - **Running roll.** Select Straightaway for enough room to accelerate. Hold W and press T. The recovery controller follows measured center-of-mass motion and blends back into the gait as the feet take load. Change the timing or release W to compare outcomes. The ground can dissipate momentum, and a roll may fail. Run `node tests/roll.js` for fixed trials.
 - **Ice entry.** The replay resets the model to 180 cm, 72 kg, 80% walking effort, 1× strength, flexibility and palm friction, with seed 101. Ordinary resets can change the seed.
-- **Palm friction.** Set **Palm friction** to 1×, press **8**, wait for the body to settle and press **G**. Repeat with 0×. The upper-left readout shows the relative slip speed of each loaded hand. The model treats the whole hand collider as a palm.
+- **Palm friction.** Set **Palm friction** to 1×, press **8**, wait for the body to settle and press **G**. Repeat with 0×. The readout measures loaded palm slip. Only the heel and front pads facing the surface use palm friction. Fingers, edges and the back of the hand use body friction. Finger load is limited. During a conscious fall the arms reach out, the wrists extend and the elbows yield under load. Forearm contact can transfer support through the upper arms while the neck tries to keep the head clear. A late or sliding brace can still result in head impact. CSV hand columns include all hand contacts.
 - **Explore the field.** Choose a starting point for the 200 m track, twin hills, furnished two-story building, obstacle course, jumping platforms, spiral slide, ice, high-grip lane or uneven terrain. Select the track and press **Z** for automatic laps.
 
 <details>
@@ -150,7 +150,7 @@ The plots show the last six simulated seconds and rescale independently. CSV row
 | `tilt_deg`, `fallen`, `reflex_yaw_rad` | Measured trunk tilt, fall reference and protective turn target. A target and an observed angle can differ. |
 | `palm_factor`, `left_hand_slip_m_s`, `right_hand_slip_m_s` | Palm friction multiplier and normal-impulse-weighted slip speeds. Each hand also has normal and shear impulse columns. |
 
-The palm slider ranges from 0× to 2×. At 1×, the nominal coefficient is 0.81 on the field and 0.045 on ice. Each contact's normal impulse limits the combined tangential impulse. As sliding speed increases, the coefficient approaches 76% of its low-speed value. A hand with at least 0.1 N·s of normal impulse in a cycle gets a readout. Below 0.04 m/s it is labeled stable. Slip is blank in the CSV at or below 0.001 N·s.
+The palm slider ranges from 0× to 2×. At 1×, the nominal coefficient is 0.81 on the field and 0.045 on ice. Each contact's normal impulse limits the combined tangential impulse. As sliding speed increases, the coefficient approaches 76% of its low-speed value. A palm with at least 0.1 N·s of normal impulse in a cycle gets a readout. Below 0.04 m/s it is labeled stable. Slip is blank in the CSV at or below 0.001 N·s.
 
 </details>
 
@@ -180,7 +180,7 @@ The build bundles [app.js](app.js) into [template.html](template.html). Commit t
 | Source | Responsibility |
 | --- | --- |
 | [physics.js](physics.js) · [drive.js](drive.js) · [step-control.js](step-control.js) | State updates, movement commands, gait and gaze |
-| [rig.js](rig.js) · [joint-model.js](joint-model.js) · [muscles.js](muscles.js) · [palm.js](palm.js) | Rigid bodies, joint coupling, torque limits and hand contact |
+| [rig.js](rig.js) · [joint-model.js](joint-model.js) · [muscles.js](muscles.js) · [hand.js](hand.js) · [palm.js](palm.js) | Rigid bodies, joint coupling, torque limits and hand contact |
 | [reference.js](reference.js) · [rise.js](rise.js) · [roll.js](roll.js) · [roll-motion.js](roll-motion.js) | Fall reference, recovery and rolling |
 | [campus.js](campus.js) · [stadium.js](stadium.js) · [court.js](court.js) · [office.js](office.js) | Terrain, avatar, furniture and desk tasks |
 | [app.js](app.js) · [controls.js](controls.js) · [camera.js](camera.js) | Input, views, plots and CSV export |

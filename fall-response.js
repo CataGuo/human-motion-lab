@@ -26,7 +26,18 @@ function motor(r, j, request, drag, effort) {
 }
 
 export function makeResponse() {
-  return { load: [0, 0], impulse: 0, held: 0, stage: 'reach', adjusted: 0, core: 0, lower: 0 }
+  return {
+    load: [0, 0],
+    fore: [0, 0],
+    bent: [0, 0],
+    foreImpulse: 0,
+    impulse: 0,
+    held: 0,
+    stage: 'reach',
+    adjusted: 0,
+    core: 0,
+    lower: 0,
+  }
 }
 
 export function guarding(r) {
@@ -42,6 +53,17 @@ export function protect(r) {
   const q = new Q().copy(r.body.quaternion)
   const direction = r.guardDir
   const strength = clamp(r.h.drive.budget, 0.1, 2.5)
+  const floor = ground(r.head.position.x, r.head.position.z, r.c, r.h.floorY)
+  const danger = clamp(
+    1 - (r.head.position.y - 0.123 * r.s - floor + 0.15 * Math.min(0, r.head.velocity.y)) / (0.68 * r.s)
+  )
+  const neck = r.chain.head
+  const away = vec(r.head.position)
+    .sub(r.body.position)
+    .normalize()
+    .cross(new V(0, 1, 0))
+    .applyQuaternion(q.clone().invert())
+  motor(r, neck, away.multiplyScalar(12 * danger), 1.2, effort * danger)
   for (let i = 0; i < 2; i++) {
     const arm = r.chain['upper' + i],
       elbow = r.chain['fore' + i],
@@ -53,7 +75,8 @@ export function protect(r) {
     const axis = delta.clone().normalize()
     const target = shoulder.clone().addScaledVector(direction, 0.24 * r.s)
     target.y = Math.max(ground(target.x, target.z, r.c, r.h.floorY) + 0.048 * r.s, shoulder.y - 0.62 * r.s)
-    const load = a.load[i]
+    const load = a.load[i],
+      foreLoad = a.fore[i]
     const relative = vec(hand.velocity).sub(r.body.velocity)
     const reach = target.sub(pos).multiplyScalar(670).addScaledVector(relative, -28)
     reach.clampLength(0, 145 * strength).multiplyScalar((1 - load) * effort)
@@ -67,20 +90,63 @@ export function protect(r) {
     hand.force.vadd(push, hand.force)
     r.body.force.vsub(push, r.body.force)
     const x = elbow.actual.x
-    const angle = 0.22 + 0.13 * load
-    motor(r, elbow, new V(90 * (angle - x), -3 * elbow.actual.y, -16 * elbow.actual.z), 3.5, effort)
-    const w = wrist.actual
-    motor(r, wrist, new V(36 * (-0.28 - w.x), -14 * w.y, -19 * w.z), 0.36, effort)
+    const angle = 0.21 + 0.14 * load + 1.16 * a.bent[i] + 0.96 * foreLoad
+    // Once the forearm bears load, transfer it through the upper arm.
+    const upperAxis = vec(elbow.b.position).sub(shoulder).normalize()
+    const support = upperAxis.multiplyScalar(
+      foreLoad * effort * clamp(195 + 120 * danger - 80 * r.body.velocity.y, 0, 390 * strength)
+    )
+    elbow.b.force.vadd(support, elbow.b.force)
+    r.body.force.vsub(support, r.body.force)
+    const side = i ? 1 : -1
+    motor(
+      r,
+      elbow,
+      new V(83 * (angle - x), 29 * (side * 1.5 - elbow.actual.y), -16 * elbow.actual.z),
+      3.5,
+      effort
+    )
+    alignPalm(r, i, effort)
     const along = vec(arm.b.position).sub(shoulder).normalize()
     const aim = pos.sub(shoulder).normalize()
     motor(r, arm, along.cross(aim).multiplyScalar(48).applyQuaternion(q.clone().invert()), 2.1, effort)
   }
 }
 
+// Aim the palm before impact, then counter the wrist moment from the
+// loaded pads. Cap the active torque and apply the reaction to the forearm.
+export function alignPalm(r, i, effort) {
+  const wrist = r.chain['hand' + i],
+    hand = wrist.b,
+    side = i ? 1 : -1
+  const elbow = r.chain['fore' + i]
+  const foreQ = new Q().copy(wrist.a.quaternion)
+  const normal = new V(0, 1, 0)
+  // The wrist extends about local Z. Rotate the forearm first so this
+  // hinge can bring the heel and metacarpal pads onto the same plane.
+  const up = normal.applyQuaternion(foreQ.invert())
+  const extension = Math.atan2(r.rising ? Math.max(0, up.y) : up.y, side * up.x)
+  const deviation = Math.asin(clamp(up.z, -1, 1))
+  const local = new V(
+    -20 * wrist.actual.x,
+    -side * 10 * deviation - 15 * wrist.actual.y,
+    23 * (side * clamp(extension + 0.08, -0.95, 1.46) - wrist.actual.z)
+  )
+  if (r.rising || r.response.catch)
+    motor(r, elbow, new V(0, 34 * (side * 1.48 - elbow.actual.y), 0), 0.6, effort)
+  motor(r, wrist, local, 0.16, effort)
+  if (r.rising) {
+    const target = r.rising.press?.[i] || 0
+    const press = effort * target * clamp(115 + 25 * hand.velocity.y, 0, 175 * r.h.drive.budget)
+    hand.force.y -= press
+    r.body.force.y += press
+  }
+}
 export function observeBrace(r) {
   const a = r.response
   const weight = r.c.weight * 9.81
-  const hands = [0, 0]
+  const hands = [0, 0],
+    fore = [0, 0]
   let lower = 0,
     core = 0
   for (const c of r.world.contacts) {
@@ -88,18 +154,30 @@ export function observeBrace(r) {
     const part = c.bi.key ? c.bi : c.bj
     const f = c.multiplier * c.ni.y * (part === c.bi ? -1 : 1)
     if (f <= 0) continue
-    if (part.key.startsWith('hand')) hands[+part.key.at(-1)] += f
+    if (part.key.startsWith('hand') && r.palms.supports(c)) hands[+part.key.at(-1)] += f
+    if (part.key.startsWith('fore')) fore[+part.key.at(-1)] += f
     if (/^(shoe|shin)/.test(part.key)) lower += f
     if (/^(head|torso|pelvis)/.test(part.key)) core += f
   }
   for (let i = 0; i < 2; i++) {
+    a.foreImpulse += fore[i] * 0.005
+    const foreLoad = clamp(fore[i] / (0.13 * weight))
+    a.fore[i] += (foreLoad - a.fore[i]) * (foreLoad > a.fore[i] ? 0.72 : 0.075)
+    const overload = clamp(hands[i] / (260 * Math.max(0.2, r.h.power)) - 0.55)
+    a.bent[i] += (overload - a.bent[i]) * (overload > a.bent[i] ? 0.25 : 0.024)
     const target = clamp(hands[i] / (0.14 * weight))
     a.load[i] += (target - a.load[i]) * (target > a.load[i] ? 0.72 : 0.08)
   }
   a.impulse += (hands[0] + hands[1]) * 0.005
   a.core = core
   a.lower = lower
-  a.stage = a.catch ? 'transfer' : Math.max(...a.load) > 0.12 ? 'brace' : 'reach'
+  a.stage = a.catch
+    ? 'transfer'
+    : Math.max(...a.fore) > 0.12
+      ? 'forearm'
+      : Math.max(...a.load) > 0.12
+        ? 'brace'
+        : 'reach'
 }
 
 // A catch is possible only after useful upward hand impulse, low slip,
@@ -159,11 +237,11 @@ export function catchTarget(r, cmd) {
   const weight = h.cfg.weight * 9.81
   const feet = clamp((r.lastFeet[0] + r.lastFeet[1]) / (0.002 * weight))
   c.time += 0.01
-  c.stance = clamp(c.stance + (feet > 0.1 ? 0.01 : -0.02), 0, 0.12)
+  c.stance = clamp(c.stance + (feet > 0.1 ? 0.01 : -0.007), 0, 0.12)
   const hands = r.palms.hands.reduce((n, e) => n + e.purchase, 0)
   const supported = feet > 0.1 || hands > 0.0005 * weight || a.lower > weight * 0.06
-  c.lost = clamp(c.lost + (supported ? -0.015 : 0.01))
-  if (h.reference.fallen || c.lost > 0.14 || c.time > 2.4 || a.core > weight * 0.25) {
+  c.lost = supported ? 0 : c.lost + 0.01
+  if (h.reference.fallen || c.lost > 0.22 || c.time > 2.4 || a.core > weight * 0.25) {
     a.catch = null
     a.held = 0
     a.impulse = 0
@@ -179,7 +257,10 @@ export function catchTarget(r, cmd) {
   for (const [key, b] of Object.entries(targets)) {
     const prev = c.from[key]
     const arm = /^(hand|fore|upper)/.test(key)
-    const k = arm ? smooth((c.time * speed - 0.08) / 0.65) * (0.4 + 0.6 * smooth(c.stance / 0.06)) : gather
+    const k = arm
+      ? smooth((c.time * speed - 0.08) / 0.65) *
+        (0.4 + 0.6 * smooth(Math.max(c.stance / 0.06, c.extend / 0.35)))
+      : gather
     b.pos.lerp(prev.pos, 1 - k)
     b.q.slerp(prev.q, 1 - k)
   }
@@ -199,7 +280,11 @@ export function limitCatch(r) {
   const goal = total.clone()
   goal.y = 0
   goal.clampLength(0, max * grip)
-  goal.y = clamp(total.y, -max * 0.5, max)
+  // Reduce vertical drive as the legs straighten to avoid a rebound.
+  const extension = r.response.catch.extend
+  const vy = r.parts.reduce((v, b) => v + (b.mass * b.velocity.y) / m, 0)
+  const brake = clamp((extension - 0.45) / 0.5) * Math.max(0, vy) * m * 16
+  goal.y = clamp(total.y - brake, -max * 0.5, max)
   total.sub(goal)
   for (const b of r.parts) b.force.addScaledVector(-b.mass / m, total, b.force)
 }
@@ -217,8 +302,8 @@ export function finishCatch(r) {
     r.lastFeet.some((v) => v > 0.05) &&
     p.velocity.length() < 0.65 &&
     !h.reference.fallen
-  c.stable = stable ? c.stable + 0.01 : 0
-  if (c.stable < 0.1) return
+  c.stable = stable ? c.stable + 0.01 : Math.max(0, c.stable - 0.02)
+  if (!stable || c.stable < 0.06) return
   a.catch = null
   a.stage = 'saved'
   h.drop = null

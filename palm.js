@@ -1,4 +1,5 @@
 import { FrictionEquation, GSSolver } from 'cannon-es'
+import { handRegion, isPalm } from './hand.js'
 import { find, mu } from './land.js'
 
 // One coefficient per contact, evaluated at the surface, not at the feet.
@@ -15,7 +16,7 @@ export function contactGrip(rig, body, offset, other) {
 
 // Solve two tangents together. A single circular bound prevents a diagonal
 // pull from gaining sqrt(2) times as much grip as a straight pull.
-function patch(normal, coefficient, dt, index, sign) {
+function patch(normal, coefficient, dt, index, sign, relaxation) {
   const u = new FrictionEquation(normal.bi, normal.bj, 0)
   const v = new FrictionEquation(normal.bi, normal.bj, 0)
   normal.ni.tangents(u.t, v.t)
@@ -23,7 +24,7 @@ function patch(normal, coefficient, dt, index, sign) {
     axis.t.normalize()
     axis.ri.copy(normal.ri)
     axis.rj.copy(normal.rj)
-    axis.setSpookParams(1e8, 20, dt)
+    axis.setSpookParams(1e8, relaxation, dt)
     axis.rhs = axis.computeB(dt)
   }
   // Use a common conservative step size for the 2D projected iteration.
@@ -59,7 +60,20 @@ function patch(normal, coefficient, dt, index, sign) {
 }
 
 function empty() {
-  return { normal: 0, shear: 0, slip: 0, purchase: 0, capacity: 0 }
+  return {
+    normal: 0,
+    shear: 0,
+    slip: 0,
+    purchase: 0,
+    capacity: 0,
+    heel: 0,
+    pad: 0,
+    palm: 0,
+    finger: 0,
+    other: 0,
+    palmSlip: 0,
+    palmShear: 0,
+  }
 }
 
 export class PalmSolver extends GSSolver {
@@ -69,6 +83,9 @@ export class PalmSolver extends GSSolver {
     this.patches = []
     this.begin()
   }
+  supports(c) {
+    return this.patches.some((p) => p.normal === c && isPalm(p.region) && p.up > 0.4 && c.multiplier > 0)
+  }
   begin() {
     this.hands = [empty(), empty()]
   }
@@ -76,6 +93,8 @@ export class PalmSolver extends GSSolver {
     const rows = this.equations
     const patches = this.patches
     patches.length = 0
+    const pressing =
+      (!this.rig.active && this.rig.kind !== 'roll') || (this.rig.rising && !this.rig.rising.rollExit)
     const rolling =
       this.rig.rising?.rollExit || (this.rig.h?.roll && this.rig.h.drop && this.rig.kind === 'roll')
     // Rolling transfers weight across limbs and the trunk. Use the same
@@ -90,14 +109,26 @@ export class PalmSolver extends GSSolver {
       const at = rows.indexOf(normal)
       if (at < 0) continue
       const other = first ? normal.bj : normal.bi
-      const coefficient = isHand
+      const region = isHand ? handRegion(normal, part) : null
+      const coefficient = isPalm(region)
         ? contactGrip(this.rig, part, first ? normal.ri : normal.rj, other)
         : part.material.friction * Math.max(0, other.material?.friction ?? 1)
       if (!patches.length) {
         // Effective masses are needed before the first solver iteration.
         for (const b of world.bodies) b.updateSolveMassProperties()
       }
-      const p = patch(normal, coefficient, dt, isHand ? Number(part.key.at(-1)) : -1, first ? -1 : 1)
+      const p = patch(
+        normal,
+        coefficient,
+        dt,
+        isHand ? Number(part.key.at(-1)) : -1,
+        first ? -1 : 1,
+        pressing ? 10 : 20
+      )
+      p.region = region
+      // Flexible fingers yield under load. A rigid finger cannot serve as a strut.
+      if (region === 'finger') p.row.maxForce = dt * 14
+
       patches.push(p)
       rows.splice(at, 1)
       rows.push(p.row)
@@ -114,7 +145,7 @@ export class PalmSolver extends GSSolver {
       }
     }
     const base = this.iterations
-    if (patches.length) this.iterations = Math.max(base, 22)
+    if (patches.length) this.iterations = Math.max(base, pressing ? 48 : 22)
     const iterations = super.solve(dt, world)
     this.iterations = base
     for (const p of patches) p.normal.multiplier = p.row.multiplier
@@ -133,6 +164,11 @@ export class PalmSolver extends GSSolver {
       hand.shear += p.shear()
       hand.capacity += impulse * p.friction
       hand.slip += impulse * speed
+      hand[p.region] += impulse
+      if (!isPalm(p.region)) continue
+      hand.palm += impulse
+      hand.palmShear += p.shear()
+      hand.palmSlip += impulse * speed
       hand.purchase +=
         (impulse * Math.max(0, p.up) * Math.min(1, p.friction / 0.65)) / (1 + (speed / 0.35) ** 2)
     }
@@ -145,7 +181,7 @@ export class PalmSolver extends GSSolver {
       axis
     for (const p of this.patches) {
       const load = p.normal.multiplier * p.up
-      if (p.index === index && load > strongest) {
+      if (p.index === index && isPalm(p.region) && load > strongest) {
         strongest = load
         axis = p.normal.ni
       }

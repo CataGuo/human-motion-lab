@@ -1,5 +1,6 @@
 import { Vector3 as V, Quaternion as Q, Euler } from 'three'
 import {
+  alignPalm,
   makeResponse,
   guarding,
   protect,
@@ -11,6 +12,7 @@ import {
   prepareRest,
   relieve,
 } from './fall-response.js'
+import { buildHand, wristOffset } from './hand.js'
 import { syncBench } from './seat.js'
 import { PalmSolver } from './palm.js'
 import { centerVelocity, rollDrive } from './roll-motion.js'
@@ -60,7 +62,7 @@ function cmd(p, s) {
     if (a.waveWeight) upQ.slerp(a.upperQ, a.waveWeight)
     set('upper' + i, vec(a.shoulder).lerp(a.elbow, 0.5), upQ)
     set('fore' + i, vec(a.elbow).lerp(a.wrist, 0.5), a.q)
-    set('hand' + i, move(a.wrist, a.handQ, 0, -0.067 * s, 0), a.handQ)
+    set('hand' + i, move(a.wrist, a.handQ, 0, -wristOffset * s, 0), a.handQ)
     set('thigh' + i, vec(l.socket).lerp(l.knee, 0.5), align(l.socket, l.knee, l.heading))
     set('shin' + i, vec(l.knee).lerp(l.ankle, 0.5), align(l.knee, l.ankle, l.heading))
     set('shoe' + i, move(l.ankle, l.footQ, 0, -0.049 * s, -0.05 * s), l.footQ)
@@ -131,7 +133,8 @@ export class Rig {
       b.position.copy(target.pos)
       b.quaternion.copy(target.q)
       b.half = half * s
-      if (key.startsWith('shoe')) {
+      if (key.startsWith('hand')) buildHand(b, s)
+      else if (key.startsWith('shoe')) {
         b.addShape(new C.Box(new C.Vec3(0.05 * s, 0.035 * s, 0.067 * s)), new C.Vec3(0, 0, 0.055 * s))
         b.addShape(
           new C.Box(new C.Vec3(0.062 * s, 0.032 * s, 0.071 * s)),
@@ -184,7 +187,7 @@ export class Rig {
         l = p.legs[i]
       const arm = part('upper' + i, 2.1, 0.058, 0.103, 0.157),
         fore = part('fore' + i, 1.45, 0.047, 0.092, 0.1395)
-      const hand = part('hand' + i, 0.55, 0.043, 0.037)
+      const hand = part('hand' + i, 0.55)
       const thigh = part('thigh' + i, 7.85, 0.083, 0.148, 0.228),
         shin = part('shin' + i, 4.35, 0.063, 0.164, 0.229),
         shoe = part('shoe' + i, 1.2, 0.05, 0)
@@ -500,7 +503,7 @@ export class Rig {
         ? Math.min(64, 36 + 17 * this.h.drive.budget)
         : 125 * (this.h.jumpT >= 0 ? Math.min(1.8, this.h.drive.budget) : this.h.drive.budget)
       corr.clampLength(0, cap).multiplyScalar(b.mass)
-      if (this.rising && j.startsWith('hand')) this.palms.yieldToSupport(b, corr)
+      if ((this.rising || this.response?.catch) && j.startsWith('hand')) this.palms.yieldToSupport(b, corr)
       b.force.vadd(cv(corr), b.force)
     }
     const spin = cq(t.q, old.q).multiplyScalar(100)
@@ -548,7 +551,6 @@ export class Rig {
         waist: [-0.26, this.guardTurn, 0],
         hip: [0.62, 0, side * 0.13],
         knee: [-0.86, 0, 0],
-        wrist: [-0.32, 0, 0],
       }
       if (type === 'neck') {
         const fwd = new V(0, 0, -1).applyQuaternion(qa)
@@ -577,7 +579,7 @@ export class Rig {
         96 * Math.min(this.h.drive.budget, 2)
       )
     }
-    if (type === 'wrist' && this.h.drop) accel.addScaledVector(cq(qa, quat(b)), 42)
+    if (type === 'wrist' && this.h.drop && !guarding(this)) accel.addScaledVector(cq(qa, quat(b)), 42)
     accel.addScaledVector(omega, -damping).clampLength(0, 940)
     const tl = b.vectorToLocalFrame(cv(accel))
     tl.vmul(b.inertia, tl)
@@ -825,6 +827,14 @@ export class Rig {
       if (this.response?.catch && target) limitCatch(this)
       if (guarding(this)) this.orientGuard()
       for (const j of this.joints) this.limits(j)
+      if ((this.rising && !this.rising.rollExit) || this.response?.catch) {
+        for (let i = 0; i < 2; i++) {
+          const hand = this.b['hand' + i]
+          const clearance = hand.position.y - ground(hand.position.x, hand.position.z, this.c, h.floorY)
+          const demand = clip((0.35 * this.s - clearance) / (0.19 * this.s), 0, 1)
+          if (demand > 0 && !this.rising?.kip) alignPalm(this, i, demand)
+        }
+      }
       if (h.drop && this.response.adjusting) relieve(this)
       if (h.drop && h.roll && this.kind === 'roll') rolling(this)
       if (guarding(this) && !this.response.catch) {
@@ -878,7 +888,7 @@ export class Rig {
         if (c.bi.key && c.bj.key) continue
         if (h.drop) {
           const member = c.bi.key || c.bj.key || ''
-          if (member.startsWith('hand')) this.handDown = true
+          if (this.palms.supports(c)) this.handDown = true
           if (
             member === 'pelvis' &&
             this.head.position.y - this.pelvis.position.y > 0.25 * this.s &&
@@ -907,8 +917,7 @@ export class Rig {
     this.lastFeet = loads
     if (target) this.state = target
     if (this.rising) {
-      if (w.contacts.some((c) => !c.bi.key !== !c.bj.key && (c.bi.key || c.bj.key || '').startsWith('hand')))
-        this.rising.handContact = true
+      if (w.contacts.some((c) => this.palms.supports(c))) this.rising.handContact = true
       if (this.rising.elapsed > 7 && this.rising.time < 2.26) {
         this.rising = null
         this.age = 2
@@ -1034,9 +1043,11 @@ export class Rig {
     if (guarding(this))
       h.event = this.response.catch
         ? '手撑换重 · 尝试站稳'
-        : this.response.stage === 'brace'
-          ? '屈肘承重 · 支撑躯干'
-          : h.event
+        : this.response.stage === 'forearm'
+          ? '前臂承重 · 上臂支撑'
+          : this.response.stage === 'brace'
+            ? '屈肘承重 · 支撑躯干'
+            : h.event
     this.support(p, init)
   }
   orientGuard() {
@@ -1098,7 +1109,7 @@ export class Rig {
       arms.push({
         shoulder: at(a, 0, a.half, 0),
         elbow: at(f, 0, f.half, 0),
-        wrist: at(f, 0, -f.half, 0),
+        wrist: at(hand, 0, wristOffset * s, 0),
         q: quat(f),
         handQ: quat(hand),
       })

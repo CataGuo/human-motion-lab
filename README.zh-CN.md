@@ -134,7 +134,7 @@ for (const task of ['stand', 'wave', 'walk']) {
 
 - **跑动前滚。** 选择直线起点，按住 W 助跑后按 T。起身目标跟随全身质心的实际运动，在足部重新承重时衔接步态。可改变起滚时机或松开 W 对比结果。接触地面会消耗动量，翻滚也可能失败。运行 `node tests/roll.js` 可复测固定场景。
 - **快走入冰。** 复现按钮使用固定初始条件，身高 180 cm、体重 72 kg、走路烈度 80%，肌力、柔韧性和手掌摩擦均为 1×，随机种子为 101。普通重置可能改变种子。
-- **手掌摩擦。** 将**手掌摩擦**设为 1×，按 **8** 模拟失去意识，等身体落稳后按 **G** 起身。再将倍率降到 0× 重试。左上角显示各承重手相对接触面的滑速。目前用整个手部碰撞体近似掌面，尚未区分掌心、手背和指尖。
+- **手掌摩擦。** 将**手掌摩擦**设为 1×，按 **8** 模拟失去意识，等身体落稳后按 **G** 起身。再将倍率降到 0× 重试。左上角显示承重掌面的滑速。只有朝向接触面的掌根、前掌使用手掌摩擦。手指、手侧和手背使用体表摩擦，手指承重受限。清醒时会尝试伸手、背伸手腕，受力过大时屈肘。前臂触地后，上臂继续支撑，颈部也会尝试保护头部。支撑过晚、力量不足或滑动仍可能导致头部撞地。CSV 中的手部列保留整只手的接触数据。
 - **场地探索。** 场地包含 200 米跑道、双峰山、带家具的两层楼、障碍赛道、跳台、螺旋滑梯，以及冰面、高摩擦和起伏三条试验道。选择跑道起点，按 **Z** 自动前进可绕圈。
 
 <details>
@@ -180,7 +180,7 @@ npm run test:ui
 | 源码 | 职责 |
 | --- | --- |
 | [physics.js](physics.js) · [drive.js](drive.js) · [step-control.js](step-control.js) | 状态更新、运动指令、步态和视线 |
-| [rig.js](rig.js) · [joint-model.js](joint-model.js) · [muscles.js](muscles.js) · [palm.js](palm.js) | 刚体、关节耦合、力矩限制和手部接触 |
+| [rig.js](rig.js) · [joint-model.js](joint-model.js) · [muscles.js](muscles.js) · [hand.js](hand.js) · [palm.js](palm.js) | 刚体、关节耦合、力矩限制和手部接触 |
 | [reference.js](reference.js) · [rise.js](rise.js) · [roll.js](roll.js) · [roll-motion.js](roll-motion.js) | 倒地判定、起身和前滚翻 |
 | [campus.js](campus.js) · [stadium.js](stadium.js) · [court.js](court.js) · [office.js](office.js) | 场地、人物、家具与办公任务 |
 | [app.js](app.js) · [controls.js](controls.js) · [camera.js](camera.js) | 交互、视角、曲线和数据导出 |

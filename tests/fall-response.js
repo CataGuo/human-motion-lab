@@ -8,6 +8,20 @@ function trial(kind, awake, { seed = 101, intensity = 60, at = 160, runMode = fa
   const ice = kind === 'ice'
   const h = new Human(seed, { awake, intensity, runMode, palm }, ice ? lanes[0] : 0, ice ? 0 : 24)
   const r = h.rig
+  // Read both 5 ms substeps, including brief impacts between UI samples.
+  h.foreZones = new Set()
+  r.world.addEventListener('postStep', () => {
+    if (!h.drop) return
+    for (const c of r.world.contacts) {
+      if (!!c.bi.key === !!c.bj.key || c.multiplier <= 1) continue
+      const b = c.bi.key ? c.bi : c.bj
+      if (b.key === 'head') h.headHit = true
+      if (b.key.startsWith('fore') && !h.reference.fallen) {
+        const shape = c.si.body === b ? c.si : c.sj
+        h.foreZones.add(b.shapes.indexOf(shape))
+      }
+    }
+  })
   let firstFall = null,
     handLoad = 0,
     frames = 0,
@@ -26,6 +40,12 @@ function trial(kind, awake, { seed = 101, intensity = 60, at = 160, runMode = fa
     if (!h.drop && !started) continue
     started = true
     const a = r.response
+    if (!firstFall) {
+      h.tip = (h.tip || 0) + r.palms.hands.reduce((n, v) => n + v.finger, 0)
+      if (a.impulse > 1) h.firstPalm ??= i
+      if (a.foreImpulse > 1) h.firstFore ??= i
+      if (a.stage === 'forearm') h.braced = true
+    }
     maxStep = Math.max(maxStep, h.pose.hip.distanceTo(hip))
     assert.ok(Number.isFinite(maxStep))
     if (h.reference.fallen) firstFall ??= i
@@ -40,9 +60,9 @@ function trial(kind, awake, { seed = 101, intensity = 60, at = 160, runMode = fa
       if (/^(head|torso|pelvis)/.test(name)) firstImpact ??= i
     }
     for (const [index, hand] of r.palms.hands.entries()) {
-      if (hand.normal < 0.3 || firstFall) continue
+      if (hand.palm < 0.3 || firstFall) continue
       handOnFloor = true
-      handLoad += hand.normal
+      handLoad += hand.palm
       frames++
       flex = Math.max(flex, r.chain['fore' + index].actual.x)
     }
@@ -72,6 +92,7 @@ for (const [kind, awake] of [
   const t = trial(kind, awake)
   const { h } = t
   assert.ok(t.handOnFloor && t.frames >= 4 && t.handLoad > 10 && t.transferred)
+  assert.ok(!h.headHit && h.tip < 0.05 * t.handLoad)
   assert.equal(t.firstImpact, null)
   assert.equal(t.firstFall, null)
   assert.ok(!h.drop && h.rig.lastFeet.some((f) => f > 0.05) && h.reference.tilt < 24)
@@ -119,6 +140,17 @@ const free = trial('stairs', true, options)
 assert.ok(pinned.firstFall && free.firstFall === pinned.firstFall)
 assert.ok(pinned.trapped && !free.trapped && free.h.drop)
 console.log('Stair trial, hands under pressure', pinned.trapped, '->', free.trapped)
+const collapse = trial('stairs', false, { ...options, at: 170 })
+assert.ok(collapse.h.firstPalm < collapse.h.firstFore && collapse.h.firstFore < collapse.firstFall)
+assert.ok(collapse.h.braced && collapse.h.rig.response.foreImpulse > 10)
+console.log('Forearm zones', collapse.h.foreZones)
+console.log('Palm, forearm, fall ticks', collapse.h.firstPalm, collapse.h.firstFore, collapse.firstFall)
+console.log(
+  'High speed head contact',
+  !!collapse.h.headHit,
+  'forearm impulse',
+  collapse.h.rig.response.foreImpulse
+)
 const loss = trial('limp', true)
 assert.ok(loss.firstFall && !loss.adjusted && !loss.transferred && loss.h.rig.response.impulse === 0)
 assert.equal(strain({ type: 'elbow', elastic: { x: -3, y: 2, z: 0 } }).length(), 0)

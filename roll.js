@@ -1,5 +1,4 @@
 import { Vector3 as V, Quaternion as Q, Euler } from 'three'
-import { contactGrip } from './palm.js'
 import { beginRise } from './rise.js'
 const clip = (v, a, b) => Math.max(a, Math.min(b, v))
 export function askRoll(h) {
@@ -36,30 +35,34 @@ export function rolling(rig) {
   const mass = h.cfg.weight
   const forward = new V(0, 0, -1).applyQuaternion(h.pose.yaw)
   let palmGrip = 0,
-    forearms = 0,
+    armOrBack = 0,
     shoes = 0
   for (const c of rig.world.contacts) {
     if (!!c.bi.key === !!c.bj.key || Math.abs(c.ni.y) < 0.45) continue
     const name = c.bi.key || c.bj.key
     r.contacts.add(name)
     if (name.startsWith('hand') && c.multiplier > 0) {
-      const coefficient = c.bi.key ? contactGrip(rig, c.bi, c.ri, c.bj) : contactGrip(rig, c.bj, c.rj, c.bi)
-      palmGrip = Math.max(palmGrip, coefficient)
+      // An edge can still transmit skin friction during a roll.
+      const patch = rig.palms.patches.find((p) => p.normal === c)
+      if (patch) palmGrip = Math.max(palmGrip, patch.friction)
     }
-    if (name.startsWith('fore')) forearms++
+    if (name.startsWith('fore') || name.startsWith('upper') || name === 'torso') armOrBack++
     if (name.startsWith('shoe')) shoes++
   }
   const power = Math.min(2.2, h.drive.budget)
-  const assist = (shoes || forearms || palmGrip) && r.angle < 3.63 && rig.age < 0.98
+  const assist = (shoes || armOrBack || palmGrip) && r.angle < 3.63 && rig.age < 0.98
   const speed = rig.body.angularVelocity.dot(r.axis)
   // Faster travel calls for more angular speed while the body is tucked.
   // Apply torque only through the supporting contacts, never set spin.
   const rollingRate = h.v / (0.46 * h.scale)
-  const want = Math.min(13, Math.hypot(7.6 + 0.65 * h.drive.control, rollingRate))
-  const grip = rig.off ? 0 : Math.min(1, Math.max(shoes || forearms ? rig.traction : 0, palmGrip) / 0.81)
+  const want = Math.min(
+    13,
+    Math.hypot(9.4 + 0.65 * h.drive.control, rollingRate) + 2.5 / (1 + rollingRate ** 2)
+  )
+  const grip = rig.off ? 0 : Math.min(1, Math.max(shoes || armOrBack ? rig.traction : 0, palmGrip) / 0.81)
   if (assist) {
-    const moment = clip((want + speed) * 120, 0, 520 * power) * grip
-    const drive = clip((3.8 - root.velocity.dot(forward)) * mass * 3, 0, mass * 8 * power) * grip
+    const moment = clip((want + speed) * 120, 0, 680 * power) * grip
+    const drive = clip((4.6 - root.velocity.dot(forward)) * mass * 3, 0, mass * 8 * power) * grip
     const center = new V()
     for (const b of rig.parts) center.addScaledVector(b.position, b.mass / mass)
     let inertia = 0

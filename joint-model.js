@@ -40,12 +40,12 @@ export function setupAnatomy(rig) {
         !b.shapes[0].radius
       )
         continue
-      rig.softPairs.push([a, b, a.shapes[0].radius + b.shapes[0].radius])
+      rig.softPairs.push([a, b])
     }
   rig.chain = Object.fromEntries(rig.joints.map((j) => [j.b.key, j]))
 }
 export function couple(rig) {
-  for (const j of rig.joints) j.actual.setFromQuaternion(rel(j), 'XZY')
+  for (const j of rig.joints) j.actual.setFromQuaternion(rel(j), j.type === 'wrist' ? 'XYZ' : 'XZY')
   for (const j of rig.joints) {
     const a = j.actual,
       lo = j.low,
@@ -90,6 +90,16 @@ export function couple(rig) {
       lo[1] = -hi[1]
     } else if (j.type === 'wrist') {
       const pronation = Math.abs(rig.chain['fore' + key].actual.y)
+      if (rig.h.drop && (rig.active || rig.rising) && !rig.h.roll) {
+        lo[0] = -0.52
+        hi[0] = 0.52
+        lo[2] = j.side < 0 ? -1.46 : -1.2
+        hi[2] = j.side > 0 ? 1.46 : 1.2
+        hi[1] = 0.31
+        lo[1] = -0.31
+        mobility(j, rig.h.flex)
+        continue
+      }
       hi[2] -= 0.16 * clamp(Math.abs(a.x) / 1.15, 0, 1)
       lo[2] = -hi[2]
       hi[1] -= 0.15 * clamp(pronation / 1.3, 0, 1)
@@ -132,7 +142,7 @@ export function projectLimits(rig) {
       qa = orientation(a),
       qb = orientation(b)
     const prev = qa.clone().invert().multiply(qb),
-      e = xyz(prev)
+      e = j.type === 'wrist' ? new Euler().setFromQuaternion(prev, 'XYZ') : xyz(prev)
     let hit = false
     for (let i = 0; i < 3; i++) {
       const ax = axes[i],
@@ -144,7 +154,7 @@ export function projectLimits(rig) {
     }
     if (['waist', 'neck', 'hip', 'wrist', 'shoulder'].includes(j.type)) {
       const rho = Math.hypot(...axes.map((ax, i) => e[ax] / (e[ax] < 0 ? -j.low[i] : j.high[i])))
-      const limit = j.type === 'shoulder' ? 1.28 : j.type === 'ankle' ? 1.34 : 1.16
+      const limit = j.type === 'shoulder' ? 1.28 : j.type === 'wrist' ? 1.36 : 1.16
       if (rho > limit) {
         for (const ax of axes) e[ax] *= limit / rho
         hit = true
@@ -197,7 +207,7 @@ function groundContacts(rig) {
         offset = b.shapeOffsets[i]
       const ext = sh.halfExtents
       const r = sh.radius ?? Math.abs(u) * ext.x + Math.abs(v) * ext.y + Math.abs(t) * ext.z
-      bottom = Math.min(bottom, b.position.y + v * offset.y + t * offset.z - r)
+      bottom = Math.min(bottom, b.position.y + u * offset.x + v * offset.y + t * offset.z - r)
     }
     if (bottom < -0.001) {
       b.position.y -= bottom + 0.001
@@ -210,6 +220,15 @@ function groundContacts(rig) {
 function separate(rig) {
   for (const b of rig.parts) {
     const { x, y, z, w } = b.quaternion
+    if (b.key.startsWith('hand')) {
+      for (const offset of b.shapeOffsets) {
+        const v = b.quaternion.vmult(offset)
+        offset.wx = v.x
+        offset.wy = v.y
+        offset.wz = v.z
+      }
+      continue
+    }
     const ux = 2 * (x * y - w * z),
       uy = 1 - 2 * (x * x + z * z),
       uz = 2 * (y * z + w * x)
@@ -220,18 +239,20 @@ function separate(rig) {
       s.wz = uz * s.y
     }
   }
-  for (const [a, b, rad] of rig.softPairs) {
+  for (const [a, b] of rig.softPairs) {
     const x = a.position.x - b.position.x,
       y = a.position.y - b.position.y,
       z = a.position.z - b.position.z
     if (x * x + y * y + z * z > 0.36) continue
-    const allow = rad - 0.006
     let depth = 0,
       dx = 0,
       dy = 0,
       dz = 0
-    for (const l of a.shapeOffsets)
-      for (const r of b.shapeOffsets) {
+    for (let i = 0; i < a.shapeOffsets.length; i++)
+      for (let j = 0; j < b.shapeOffsets.length; j++) {
+        const l = a.shapeOffsets[i],
+          r = b.shapeOffsets[j]
+        const allow = a.shapes[i].radius + b.shapes[j].radius - 0.006
         const u = x + l.wx - r.wx,
           v = y + l.wy - r.wy,
           t = z + l.wz - r.wz

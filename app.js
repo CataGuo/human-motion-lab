@@ -836,8 +836,8 @@ function draw() {
     'palmRead',
     rig.palms.hands
       .map((hand, i) => {
-        if (hand.normal < 0.1) return ''
-        const slip = hand.slip / hand.normal
+        if (hand.palm < 0.1) return ''
+        const slip = hand.palmSlip / hand.palm
         return (
           pick(i ? 'Right hand ' : 'Left hand ', i ? '右手' : '左手') +
           (slip < 0.04 ? pick('stable', '接触稳定') : pick('sliding', '滑动')) +

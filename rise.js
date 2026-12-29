@@ -1,3 +1,4 @@
+import { palmPose, wristOffset } from './hand.js'
 import { Vector3 as V, Quaternion as Q } from 'three'
 import { elevation, fixtures } from './terrain.js'
 const axis = new V(0, 1, 0),
@@ -150,7 +151,7 @@ export function risingTarget(h, standing) {
     if (!!c.bi.key === !!c.bj.key || Math.abs(c.ni.y) < 0.4) continue
     const k = c.bi.key || c.bj.key
     const load = Math.abs(c.multiplier) / (mass * 9.81)
-    if (k.startsWith('hand')) {
+    if (k.startsWith('hand') && r.palms.supports(c)) {
       palms += load
       up.handSides |= k.endsWith('0') ? 1 : 2
     }
@@ -228,7 +229,7 @@ export function risingTarget(h, standing) {
     ? ease(up.fold * 1.5)
     : up.kip
       ? release
-      : ease((t - (up.sweep ? 0.73 : 0.51)) / 0.98)
+      : ease((t - (up.sweep ? 0.73 : 0.85)) / 0.98)
   const rise = rolling ? ease(up.extend) : ease((t - (up.kip ? 0.98 : 1.31)) / (up.kip ? 0.96 : 0.93))
   h.event = up.kip
     ? !up.launch
@@ -342,8 +343,8 @@ export function risingTarget(h, standing) {
     const trail = d === up.lead
     const handLoad = ease((toFeet - (trail ? 0.38 : 0.67)) / (trail ? 0.62 : 0.33))
     const shiftArm = arc * ease((d * orbit + 0.22) / 1.05)
-    const wrist = pt(d * 0.27, -0.014 + 0.37 * handLoad, -0.426 - 0.064 * toFeet)
-    wrist.lerp(new V(shoulder.x, base - 0.032 * s, shoulder.z), arc)
+    const wrist = pt(d * 0.27, 0.013 + 0.37 * handLoad, -0.426 - 0.064 * toFeet)
+    wrist.lerp(new V(shoulder.x, base + 0.024 * s, shoulder.z), arc)
     wrist.y += 0.24 * shiftArm * s
     if (rolling) wrist.copy(pt(d * 0.269, 0.485, -0.607))
     const elbow = shoulder
@@ -411,13 +412,14 @@ export function risingTarget(h, standing) {
     }
     const clearance = Math.sin(pi * toHands)
     up.toe[i] = Math.min(0.82, (toeFlex + 0.31 * clearance) * (1 - rise))
+    up.press ??= [0, 0]
+    up.press[i] = ease((toHands - 0.76) / 0.24) * (1 - handLoad) * (1 - rise) * Math.max(0, 1 - shiftArm)
     segment('upper' + i, shoulder, elbow)
     segment('fore' + i, elbow, wrist)
-    goal(
-      'hand' + i,
-      wrist.clone().add(new V(0, -0.031, -0.054).multiplyScalar(s).applyQuaternion(yaw)),
-      pose(blend(1.17, 0.66), facing)
-    )
+    if (!rolling)
+      goals['fore' + i].q.multiply(new Q().setFromAxisAngle(axis, d * 1.39 * toHands * (1 - rise)))
+    const palmQ = rolling ? pose(blend(1.17, 0.66), facing) : palmPose(facing, d)
+    goal('hand' + i, wrist.clone().add(new V(0, -wristOffset * s, 0).applyQuaternion(palmQ)), palmQ)
     segment('thigh' + i, socket, knee)
     segment('shin' + i, knee, ankle)
     const foot = pose(shoePitch, facing, shoeRoll)

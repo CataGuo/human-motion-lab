@@ -169,6 +169,7 @@ const english = {
   '脚向前滑 · 尝试后撑': 'Feet sliding forward · Reaching back',
   手撑自救成功: 'Balance recovered with hand support',
   '手撑换重 · 尝试站稳': 'Shifting weight from hands to feet',
+  '前臂承重 · 上臂支撑': 'Forearm contact · upper-arm support',
   '屈肘承重 · 支撑躯干': 'Bracing through the arms',
   减轻肢体受压: 'Relieving pressure',
   放松关节: 'Easing joint strain',

@@ -20,6 +20,8 @@ function bench({
   palm = 1,
   floorFactor = 1,
   skin = 0.46,
+  region = 'pad',
+  back = false,
 } = {}) {
   const world = new C.World({ gravity: new C.Vec3(0, -9.81, 0) })
   const floor = new C.Body({ shape: new C.Plane(), material: new C.Material({ friction: floorFactor }) })
@@ -33,6 +35,8 @@ function bench({
     material: new C.Material({ friction: skin }),
   })
   pad.key = 'hand0'
+  pad.shapes[0].region = region
+  pad.quaternion.setFromEuler(0, 0, ((back ? 1 : -1) * Math.PI) / 2)
   world.addBody(floor)
   world.addBody(pad)
   const solver = (world.solver = new PalmSolver({ floor, c: { ...defaults, palm, skin } }))
@@ -46,10 +50,15 @@ function bench({
     assert.equal(solver.hands[1].normal, 0)
   }
   const result = solver.hands[0]
+  if (back || region === 'finger') assert.equal(result.purchase, 0)
   assert.ok(Math.abs(result.normal / 0.005 - press) < 0.5)
   return { mm: 1000 * Math.hypot(pad.position.x - x, pad.position.z - z), force: result.shear / 0.005 }
 }
 
+for (const face of [{ back: true }, { region: 'finger', press: 12 }]) {
+  const test = { ...face, pull: 8, skin: 0.2 }
+  assert.deepEqual(bench({ ...test, palm: 0 }), bench({ ...test, palm: 2 }))
+}
 const dry = bench(),
   ice = bench({ x: lanes[0] }),
   off = bench({ floorFactor: 0 })
@@ -80,7 +89,8 @@ function recover(action, palm) {
   const human = new Human(101, { intensity: 60, palm })
   let load = 0,
     slip = 0,
-    stable = 0
+    stable = 0,
+    steady = 0
   const run = [0, 0]
   for (let i = 0; i < 890; i++) {
     if (i === 80) human.fall('limp')
@@ -89,17 +99,18 @@ function recover(action, palm) {
     if (i < 335) continue
     for (const [side, h] of human.rig.palms.hands.entries()) {
       checkBudget(h)
-      if (!palm) assert.equal(h.shear, 0)
-      if (h.normal >= 0.1) {
-        load += h.normal
-        slip += h.slip
+      if (!palm) assert.equal(h.palmShear, 0)
+      if (h.palm >= 0.1) {
+        load += h.palm
+        slip += h.palmSlip
       }
-      run[side] = h.normal >= 0.1 && h.slip / h.normal < 0.04 ? run[side] + 1 : 0
+      run[side] = h.palm >= 0.1 && h.palmSlip / h.palm < 0.04 ? run[side] + 1 : 0
       stable = Math.max(stable, run[side])
+      if (run[side]) steady++
     }
     if (human.rig.lastRise) break
   }
-  return { speed: slip / load, stableSeconds: stable / 100, stood: !!human.rig.lastRise }
+  return { steady, load, speed: slip / load, stableSeconds: stable / 100, stood: !!human.rig.lastRise }
 }
 const normal = recover('rise', 1),
   smooth = recover('rise', 0)
