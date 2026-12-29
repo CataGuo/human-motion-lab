@@ -1,0 +1,7 @@
+node_modules/
+artifacts/
+*.csv
+*.zip
+*.log
+.env*
+.DS_Store
