@@ -52,10 +52,13 @@ export function rolling(rig) {
   const power = Math.min(2.2, h.drive.budget)
   const assist = (shoes || forearms || palmGrip) && r.angle < 3.63 && rig.age < 0.98
   const speed = rig.body.angularVelocity.dot(r.axis)
-  const want = 5.9 + 0.65 * h.drive.control
+  // Faster travel calls for more angular speed while the body is tucked.
+  // Apply torque only through the supporting contacts, never set spin.
+  const rollingRate = h.v / (0.46 * h.scale)
+  const want = Math.min(13, Math.hypot(7.6 + 0.65 * h.drive.control, rollingRate))
   const grip = rig.off ? 0 : Math.min(1, Math.max(shoes || forearms ? rig.traction : 0, palmGrip) / 0.81)
   if (assist) {
-    const moment = clip((want + speed) * 86, 0, 370 * power) * grip
+    const moment = clip((want + speed) * 120, 0, 520 * power) * grip
     const drive = clip((3.8 - root.velocity.dot(forward)) * mass * 3, 0, mass * 8 * power) * grip
     const center = new V()
     for (const b of rig.parts) center.addScaledVector(b.position, b.mass / mass)

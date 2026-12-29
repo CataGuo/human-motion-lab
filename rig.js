@@ -1,5 +1,6 @@
 import { Vector3 as V, Quaternion as Q, Euler } from 'three'
 import { PalmSolver } from './palm.js'
+import { centerVelocity, rollDrive } from './roll-motion.js'
 import { rolling } from './roll.js'
 import { setupAnatomy, couple, restoring, projectLimits } from './joint-model.js'
 import { boundMotor } from './muscles.js'
@@ -771,18 +772,29 @@ export class Rig {
         const loaded = w.contacts.some((c) => !!c.bi.key !== !!c.bj.key && Math.abs(c.ni.y) > 0.36)
         const sum = new C.Vec3()
         for (const b of this.parts) sum.vadd(b.force, sum)
-        const a = sum.scale(1 / this.c.weight),
-          mag = Math.hypot(a.x, a.z)
-        const horizontal = loaded ? Math.min(1, (9.81 * this.traction) / Math.max(mag, 0.001)) : 0
+        const a = sum.scale(1 / this.c.weight)
+        const drive = rollDrive(this)
         const up = this.rising
         const vy = this.parts.reduce((sum, b) => sum + (b.velocity.y * b.mass) / this.c.weight, 0)
         const brake = Math.max(0, vy - 1.45 * (1 - up.extend ** 4)) * 22
         const y = loaded ? clip(a.y, -4, Math.max(0, 9.81 + Math.min(5, 4 * this.h.drive.budget) - brake)) : 0
         for (const b of this.parts) {
-          b.force.x -= b.mass * a.x * (1 - horizontal)
-          b.force.z -= b.mass * a.z * (1 - horizontal)
+          b.force.x += b.mass * (drive.x - a.x)
+          b.force.z += b.mass * (drive.z - a.z)
           b.force.y -= b.mass * (a.y - y)
         }
+      } else if (target && !h.drop && h.t - this.strideTransfer < 0.22) {
+        // A newly loaded foot cannot instantaneously cancel the velocity
+        // error between the old tuck and the next gait target.
+        const net = new V()
+        for (const b of this.parts) net.add(b.force)
+        net.y = 0
+        const limit = Math.max(0, this.traction) * 9.81 * this.c.weight
+        const load = this.lastFeet[0] + this.lastFeet[1]
+        const share = Math.min(1, (h.t - this.strideTransfer) / 0.22)
+        const excess = net.clone().sub(net.clone().clampLength(0, load > 0.001 ? limit : 0))
+        for (const b of this.parts)
+          b.force.addScaledVector((-b.mass * (1 - share * share)) / this.c.weight, excess, b.force)
       } else if (target && this.rising && !this.rising.airborne) {
         const u = this.rising
         const free = !w.contacts.some((c) => !!c.bi.key !== !!c.bj.key)
@@ -819,7 +831,8 @@ export class Rig {
           (-0.012 - 0.071 * Math.cos(angle)) * this.s
         )
       }
-      for (const b of this.parts) b.linearDamping = h.drive.air && !h.drop ? 0 : 0.14
+      for (const b of this.parts)
+        b.linearDamping = (h.drive.air && !h.drop) || (h.drop && h.roll) || this.rising?.rollExit ? 0 : 0.14
       w.step(0.005)
       this.palms.sample(0.005)
       // Projecting joint bounds must not translate the free body in flight.
@@ -903,10 +916,19 @@ export class Rig {
         ) {
           if (this.rising.rollExit) {
             h.lastRoll.recovered = true
-            h.x = this.pelvis.position.x
-            h.z = this.pelvis.position.z
-            h.vx = this.pelvis.velocity.x
-            h.vz = this.pelvis.velocity.z
+            const v = centerVelocity(this)
+            h.vx = v.x
+            h.vz = v.z
+            // Advance the old targets and the new gait origin together.
+            // A mismatched origin would turn into an artificial velocity
+            // in the position servo's finite difference on the next tick.
+            h.x += v.x * 0.01
+            h.z += v.z * 0.01
+            for (const state of Object.values(this.state)) {
+              state.pos.x += v.x * 0.01
+              state.pos.z += v.z * 0.01
+            }
+            this.strideTransfer = h.t
             h.v = Math.hypot(h.vx, h.vz)
           }
           this.lastRise = {

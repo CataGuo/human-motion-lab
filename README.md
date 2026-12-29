@@ -1,5 +1,7 @@
 # Human Motion Lab
 
+*The best human motion simulator under 1 MB at falling over.*
+
 **English** · [简体中文](README.zh-CN.md)　|　**[Launch the simulator ↗](https://cataguo.github.io/human-motion-lab/)**
 
 Explore how a body moves, loses balance and gets back up in an interactive 3D environment. Change the effort, strength, flexibility or surface underfoot, then inspect what happened at the joints and contact points. You can also use the lab to prototype and test **wearable device algorithms** against repeatable movement scenarios.
@@ -44,7 +46,7 @@ We encode goals and response rules, leaving the solver to determine the final se
 | Sidestep or backpedal | **Alt**, then **A / D / S** | Third-person mode keeps facing separate from travel direction. Reach and force capacity vary with direction. |
 | Crouch or move low | **Q**, then **WASD** | Lowering the pelvis changes the available support margin. **Q** requests a return to standing. |
 | Jump | **Space** | Approach speed and foot loading influence takeoff, knee drive, flight posture and landing. |
-| Roll forward | **T** | The body crouches, tucks and tries to transfer support through the roll and back to the feet. |
+| Roll forward | **T** | The body tucks, rolls and tries to regain foot support. Hold W to run out of the roll or release it to brake. |
 | Get up | **F** or **G**, **Y**, **K** after falling | Try a hand-assisted rise, a flare-style leg sweep or a kip-up. Grip, support and momentum affect completion. |
 | Sit and move the legs | **C / B** | Sit with hands on the knees. Toggle leg bouncing without leaving the chair. |
 | Move the upper body | **H / J** or drag the left arm | Wave, scratch the head or guide the arm manually. These motions are useful for testing false step counts. |
@@ -116,6 +118,7 @@ To test a device algorithm, choose a mounting point and orientation on a body se
 
 ## Experiments and data
 
+- **Running roll.** Select Straightaway for enough room to accelerate. Hold W and press T. The recovery controller follows measured center-of-mass motion and blends back into the gait as the feet take load. Change the timing or release W to compare outcomes. The ground can dissipate momentum, and a roll may fail. Run `node tests/roll.js` for fixed trials.
 - **Ice entry.** The replay resets the model to 180 cm, 72 kg, 80% walking effort, 1× strength, flexibility and palm friction, with seed 101. Ordinary resets can change the seed.
 - **Palm friction.** Set **Palm friction** to 1×, press **8**, wait for the body to settle and press **G**. Repeat with 0×. The upper-left readout shows the relative slip speed of each loaded hand. The model treats the whole hand collider as a palm.
 - **Explore the field.** Choose a starting point for the 200 m track, twin hills, furnished two-story building, obstacle course, jumping platforms, spiral slide, ice, high-grip lane or uneven terrain. Select the track and press **Z** for automatic laps.
@@ -164,7 +167,7 @@ The build bundles [app.js](app.js) into [template.html](template.html). Commit t
 | --- | --- |
 | [physics.js](physics.js) · [drive.js](drive.js) · [step-control.js](step-control.js) | State updates, movement commands, gait and gaze |
 | [rig.js](rig.js) · [joint-model.js](joint-model.js) · [muscles.js](muscles.js) · [palm.js](palm.js) | Rigid bodies, joint coupling, torque limits and hand contact |
-| [reference.js](reference.js) · [rise.js](rise.js) · [roll.js](roll.js) | Fall reference, recovery and rolling |
+| [reference.js](reference.js) · [rise.js](rise.js) · [roll.js](roll.js) · [roll-motion.js](roll-motion.js) | Fall reference, recovery and rolling |
 | [campus.js](campus.js) · [stadium.js](stadium.js) · [court.js](court.js) · [office.js](office.js) | Terrain, avatar, furniture and desk tasks |
 | [app.js](app.js) · [controls.js](controls.js) · [camera.js](camera.js) | Input, views, plots and CSV export |
 

@@ -174,6 +174,10 @@ export class Drive {
       this.lift = bound(this.airOrigin + y - this.takeoff, -0.18, 12)
     }
   }
+  delayedIntent(h, pace, dir) {
+    this.inputs.push([pace, dir, h.yaw])
+    return this.inputs.length > 9 ? this.inputs.shift() : [0, 0, 0]
+  }
   update(h, pace, dir) {
     const c = h.cfg,
       effort = h.effort / 60,
@@ -182,8 +186,7 @@ export class Drive {
     this.budget = stress
     this.clock += 0.01 * this.control
     this.flight(h)
-    this.inputs.push([pace, dir, h.yaw])
-    const [level, bearing, face = 0] = this.inputs.length > 9 ? this.inputs.shift() : [0, 0]
+    const [level, bearing, face] = this.delayedIntent(h, pace, dir)
     const crawl = 1 - 0.55 * h.crouch
     // Preferred gait, not an imposed displacement. Fast efforts are limited
     // by maximum force, ground grip and the force-velocity envelope.

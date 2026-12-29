@@ -247,6 +247,31 @@ async function smoke() {
     await step(600)
     await english()
     assert.deepEqual(errors, [])
+    await key('Backquote')
+    await page.evaluate(() => {
+      for (const id of ['strength', 'intensity']) {
+        const input = document.getElementById(id)
+        input.value = input.max
+        input.dispatchEvent(new Event('input'))
+      }
+      document.querySelector('#straight').click()
+    })
+    await page.keyboard.down('w')
+    await step(2000)
+    const entrySpeed = parseFloat(await read('speed'))
+    await key('t')
+    await step(660)
+    await photo('roll-tuck')
+    await step(720)
+    await photo('roll-rise')
+    await step(1160)
+    await photo('roll-run')
+    const resumedSpeed = parseFloat(await read('speed'))
+    console.log('Browser roll, pelvis speed (m/s)', entrySpeed, resumedSpeed, await read('act'))
+    assert.ok(entrySpeed > 17 && resumedSpeed > 10)
+    assert.equal(await read('act'), 'Sprint')
+    await page.keyboard.up('w')
+    assert.deepEqual(errors, [])
     console.log('PASS offline bilingual UI, language persistence, motion, ice trial and CSV')
   } finally {
     await browser.close()

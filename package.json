@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "build": "node build.cjs",
-    "test": "node tests/motion.js && node tests/palm.js",
+    "test": "node tests/motion.js && node tests/palm.js && node tests/roll.js",
     "test:ui": "npm run build && node tests/ui.cjs"
   },
   "dependencies": {

@@ -122,7 +122,7 @@ export function beginRise(h, sweep = false, kip = false, automatic = false) {
   h.drive.unstable = null
   h.drive.sag = 0
   h.drive.load = 0
-  h.drive.inputs = []
+  if (!rollExit) h.drive.inputs = []
   h.drive.recover = null
   h.jumpT = -1
   h.drive.lift = h.drive.tuck = 0
@@ -212,28 +212,10 @@ export function risingTarget(h, standing) {
     up.stance = Math.max(0, Math.min(0.18, up.stance + (contact ? 0.01 : -0.015)))
     up.fold = Math.min(1, up.fold + 0.01 * speed * (1.52 + 0.3 * up.weight))
     const upright = ease((r.head.position.y - r.pelvis.position.y) / (0.35 * s))
-    const grounded = ease(up.stance / 0.085)
+    const grounded = Math.max(ease(up.stance / 0.085), h.blend * ease((clearance - 0.58) / 0.26))
     const push = ease((up.fold - 0.69) / 0.28) * upright * grounded * grip
     up.extend = Math.min(1, up.extend + 0.01 * speed * 1.59 * push)
     up.time = up.fold + 1.28 * up.extend
-    h.vx = 0
-    h.vz = 0
-    for (const b of r.parts) {
-      h.vx += (b.velocity.x * b.mass) / mass
-      h.vz += (b.velocity.z * b.mass) / mass
-    }
-    h.v = Math.hypot(h.vx, h.vz)
-    // Let the support region follow residual planar momentum, especially
-    // after a fast entry. Don't pull the athlete back to a stale marker.
-    const forward = new V(0, 0, -1).applyQuaternion(h.pose.yaw)
-    const lead = new V(r.pelvis.position.x - spot.x, 0, r.pelvis.position.z - spot.z).dot(forward)
-    const closing = h.vx * forward.x + h.vz * forward.z
-    const drift = Math.max(0, lead + 0.07 * closing - 0.055) * 0.085 * ease(up.extend / 0.45)
-    const step = Math.min(0.011, drift, Math.max(0, 0.27 - (up.follow || 0)))
-    up.follow = (up.follow || 0) + step
-    spot.addScaledVector(forward, step)
-    h.x = spot.x
-    h.z = spot.z
     if (up.elapsed > 3.8 && up.extend < 0.98) {
       up.elapsed = 7.01
       h.lastRoll.recovered = false
@@ -285,6 +267,8 @@ export function risingTarget(h, standing) {
     if (rolling) {
       const carry = 0.108 * (1 - Math.exp(-up.elapsed / 0.108))
       start.addScaledVector(a.v, carry)
+      start.x -= up.momentum.x * carry
+      start.z -= up.momentum.z * carry
     }
     goals[name] = {
       pos: start.lerp(pos, toHands).lerp(b.pos, rise),
@@ -474,7 +458,16 @@ export function risingTarget(h, standing) {
     if (rise > 0 || (rolling && toHands > 0.5)) {
       const k = goals['pelvis'],
         socket = k.pos.clone().add(new V(d * 0.106 * s, 0, 0).applyQuaternion(k.q))
-      const foot = ankle.clone().lerp(pt(d * 0.114, 0.082, 0), rise)
+      const foot = ankle
+        .clone()
+        .lerp(
+          rolling
+            ? standing['shoe' + i].pos
+                .clone()
+                .add(new V(0, 0.049 * s, 0.05 * s).applyQuaternion(standing['shoe' + i].q))
+            : pt(d * 0.114, 0.082, 0),
+          rise
+        )
       const delta = foot.clone().sub(socket),
         len = Math.min(delta.length(), s * 0.914)
       delta.normalize()
@@ -497,6 +490,21 @@ export function risingTarget(h, standing) {
       patch('thigh', socket, bend)
       patch('shin', bend, foot)
     }
+  }
+  if (rolling) {
+    // Center the tracking targets on the measured body. Reconfigure limbs
+    // without asking the whole body to chase an old ground position.
+    const shift = new V()
+    for (const b of r.parts)
+      shift.addScaledVector(new V().copy(b.position).sub(goals[b.key].pos), b.mass / mass)
+    shift.y = 0
+    for (const key in goals) {
+      goals[key].pos.add(shift)
+      from[key].pos.add(shift)
+    }
+    spot.add(shift)
+    h.x = spot.x
+    h.z = spot.z
   }
   return goals
 }

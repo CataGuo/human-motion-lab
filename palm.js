@@ -76,22 +76,28 @@ export class PalmSolver extends GSSolver {
     const rows = this.equations
     const patches = this.patches
     patches.length = 0
-    // Leave limb-on-limb friction alone. Only replace tangents between
-    // a hand and the environment. Joint constraints are never touched.
+    const rolling =
+      this.rig.rising?.rollExit || (this.rig.h?.roll && this.rig.h.drop && this.rig.kind === 'roll')
+    // Rolling transfers weight across limbs and the trunk. Use the same
+    // normal-impulse bound at every external contact during that transfer.
+    // Self-contact and joint constraints are unchanged.
     for (const normal of world.contacts) {
       if (!normal.enabled || !!normal.bi.key === !!normal.bj.key) continue
       const first = !!normal.bi.key
-      const hand = first ? normal.bi : normal.bj
-      if (!hand.key.startsWith('hand')) continue
+      const part = first ? normal.bi : normal.bj
+      const isHand = part.key.startsWith('hand')
+      if (!isHand && !rolling) continue
       const at = rows.indexOf(normal)
       if (at < 0) continue
       const other = first ? normal.bj : normal.bi
-      const coefficient = contactGrip(this.rig, hand, first ? normal.ri : normal.rj, other)
+      const coefficient = isHand
+        ? contactGrip(this.rig, part, first ? normal.ri : normal.rj, other)
+        : part.material.friction * Math.max(0, other.material?.friction ?? 1)
       if (!patches.length) {
         // Effective masses are needed before the first solver iteration.
         for (const b of world.bodies) b.updateSolveMassProperties()
       }
-      const p = patch(normal, coefficient, dt, Number(hand.key.at(-1)), first ? -1 : 1)
+      const p = patch(normal, coefficient, dt, isHand ? Number(part.key.at(-1)) : -1, first ? -1 : 1)
       patches.push(p)
       rows.splice(at, 1)
       rows.push(p.row)
@@ -102,7 +108,7 @@ export class PalmSolver extends GSSolver {
         if (
           eq instanceof FrictionEquation &&
           !!eq.bi.key !== !!eq.bj.key &&
-          (eq.bi.key || eq.bj.key).startsWith('hand')
+          (rolling || (eq.bi.key || eq.bj.key).startsWith('hand'))
         )
           rows.splice(i, 1)
       }
@@ -118,6 +124,7 @@ export class PalmSolver extends GSSolver {
   // at the contact point, including both bodies' angular velocities.
   sample(dt) {
     for (const p of this.patches) {
+      if (p.index < 0) continue
       const impulse = Math.max(0, p.normal.multiplier) * dt
       if (!impulse) continue
       const hand = this.hands[p.index]

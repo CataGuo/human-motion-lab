@@ -1,4 +1,5 @@
 import { Vector3 as V, Quaternion as Q } from 'three'
+import { rollInput } from './roll-motion.js'
 import { turnIntent, pivotFoot, settle } from './transition.js'
 import { advanceChute } from './chute.js'
 import { jumpDrive, strideToe, jointTargets } from './coordination.js'
@@ -724,6 +725,8 @@ export class Human {
       this.target = this.skeleton()
       if (this.roll) gather(this)
     }
+    if (this.drop && (this.roll || this.rig.rising?.rollExit) && this.rig.kind === 'roll')
+      rollInput(this, speed, heading)
     if (this.rig.pending) beginRise(this, this.rig.pending === 'sweep', this.rig.pending === 'kip')
     if (this.rig.rising) this.target = this.skeleton()
     this.rig.step(this.target)
